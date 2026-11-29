@@ -22,6 +22,31 @@ static char ota_write_data[BUFFSIZE + 1] = { 0 };
 //extern const uint8_t server_cert_pem_start[] asm("_binary_server_cert_pem_start");
 //extern const uint8_t server_cert_pem_end[] asm("_binary_server_cert_pem_end");
 
+void setURL(char *url)
+{
+    esp_err_t err;
+    nvs_handle_t nvs_handle;
+    size_t str_len = 0;
+    
+    ESP_LOGI(TAG, "URL: %s", url);
+    char *end = url + strlen(url) - 1;
+    while(end > str && isspace((unsigned char)*end)) end--;
+    end[1] = '\0';
+    ESP_LOG_BUFFER_HEX(TAG, url, strlen(url));
+    err = nvs_open_from_partition("nvs", "app", NVS_READWRITE, &nvs_handle);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error: nvs_open_from_partition (%s)", esp_err_to_name(err));
+        return;
+    }
+    err = nvs_set_str(nvs_handle, "ota_url", url);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Error: nvs_commit (%s)", esp_err_to_name(err));
+        return;
+    }
+    nvs_commit(nvs_handle);
+    nvs_close(nvs_handle);
+}
+
 static void http_cleanup(esp_http_client_handle_t client)
 {
     esp_http_client_close(client);

@@ -23,6 +23,7 @@
 @media(max-width:600px){.brand-title{font-size:16px;letter-spacing:-.6px}.topbar>.btn{padding:9px 10px;font-size:11px}.topbar>.btn svg{display:none}.view-controls .tabs{padding:0 12px;gap:16px}}
 .bottom-pin-cell{min-width:0}.bottom-pin-cell>.pin-button{width:100%;max-width:none}.bottom-pin-label{display:block;min-height:1.2em;margin-top:5px;color:#68ddcd;font-size:9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.assignment-mode{display:block;color:var(--muted);font-size:10px;margin-top:5px}.list-table .tag{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .form-select[aria-invalid="true"]{border-color:var(--red)}.label-error{color:var(--red)}#gpioMacroHint,.label-error{overflow-wrap:anywhere}
+.usb-bottom{order:1;flex-shrink:0;margin:12px auto -16px;transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -39,12 +40,12 @@
         <div class="section-head"><h3>Available signals</h3><button class="btn ghost tiny" id="clearArmBtn">Cancel pick</button></div>
         <div id="groupList" class="group-list"></div>
         <div class="left-help"><strong>↗ Click to route a signal</strong><p>Choose a peripheral signal, then click a compatible pin in the diagram. Or click a pin first to configure it from the inspector. <kbd>Esc</kbd> cancels routing.</p></div>
-        <div class="linkbox">Reference design: <a href="https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf" target="_blank" rel="noopener">DevKitC-1 v1.1 schematic ↗</a><br/>GPIO mapping: <a href="https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf" target="_blank" rel="noopener">ESP32-S3 TRM ↗</a><br/><a href="https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf" target="_blank" rel="noopener">WROOM-1 module datasheet ↗</a></div>
+        <div class="linkbox" id="referenceLinks"></div>
       </div>
     </aside>
     <section class="workspace">
       <div class="workspace-top">
-        <div class="context-path"><strong>Pinout configuration</strong> <span class="slash">/</span> ESP32-S3 family</div>
+        <div class="context-path"><strong>Pinout configuration</strong> <span class="slash">/</span> <span id="chipFamily"></span></div>
         <div class="bigline"><div><h1>Pinout &amp; Peripherals</h1><p>Explore native IO MUX routes and flexible GPIO Matrix assignments.</p></div>
           <select class="chip-select" id="boardSelect" aria-label="Select ESP32 module or development board"></select>
         </div>
@@ -54,7 +55,7 @@
       <div class="diagram-zone" id="diagramZone"><div id="pinoutView"><div class="diagram-caption"><div class="caption-label"><span class="tiny-circle"></span><span id="diagramLabel">Top view • module</span></div><div id="routeHint" class="arm-hint">Select a signal or pin to begin</div></div><div id="pinDiagram"></div><div id="boardSubnote" class="board-subnote"></div><div class="legend"><span><i></i> Available</span><span><i class="assign"></i> Assigned</span><span><i class="warn"></i> Caution / connected</span><span><i class="block"></i> Memory reserved</span><span><i class="select"></i> Selected</span></div></div><div class="assignment-panel hidden" id="assignmentsView"></div></div>
     </section>
     <aside class="inspector"><div class="section-shell"><div class="inspector-title"><div><div class="overline">02 / Details</div><h2 style="margin-top:6px">Pin inspector</h2></div><button id="resetBtn" class="btn tiny ghost" title="Restore board defaults">↶ Reset</button></div>
-      <div class="selected-card" id="pinInspector"></div><div class="divider"></div><div class="diag-header"><h3>Configuration checks</h3><span class="diag-count" id="diagCount">0 notices</span></div><div id="diagnostics" class="diag-list"></div><div class="divider"></div><div class="inspector-footer">Pin assignments are editable planning aids, not a substitute for electrical validation or target-specific ESP-IDF initialization. <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html" target="_blank" rel="noopener">Board pinout guide ↗</a></div></div></aside>
+      <div class="selected-card" id="pinInspector"></div><div class="divider"></div><div class="diag-header"><h3>Configuration checks</h3><span class="diag-count" id="diagCount">0 notices</span></div><div id="diagnostics" class="diag-list"></div><div class="divider"></div><div class="inspector-footer">Pin assignments are editable planning aids, not a substitute for electrical validation or target-specific ESP-IDF initialization. <a id="boardGuide" target="_blank" rel="noopener">Board pinout guide ↗</a></div></div></aside>
   </main>
 </div>
 <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><h2 id="modalTitle">bsp.h · ESP-IDF pin definitions</h2><button id="closeModalBtn" class="btn ghost tiny" aria-label="Close dialog">✕</button></div><div class="modal-body"><p id="modalDesc">Generate a header with named GPIO assignments. The peripheral drivers must still be configured separately.</p><pre id="codeOutput" class="code-output"></pre></div><div class="modal-actions"><button class="btn" id="copyCodeBtn">Copy code</button><button class="btn primary" id="downloadCodeBtn">Download bsp.h</button></div></div></div>
@@ -63,68 +64,47 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const {boards: BOARD} = window.ESP32_PIN_DATA;
+const {boards: BOARD, chips: CHIPS} = window.ESP32_PIN_DATA;
 
-const groups = [
+const matrixGroups = [
   {id:'gpio',name:'GPIO',icon:'◇',note:'Digital I/O',signals:['GPIO_INPUT','GPIO_OUTPUT','GPIO_OPEN_DRAIN']},
   {id:'uart',name:'UART',icon:'⇄',note:'UART0 / 1 / 2',signals:[0,1,2].flatMap(i=>['TX','RX','RTS','CTS'].map(s=>`UART${i}_${s}`))},
   {id:'i2c',name:'I²C',icon:'↔',note:'Controllers 0 / 1',signals:[0,1].flatMap(i=>[`I2C${i}_SDA`,`I2C${i}_SCL`])},
-  {id:'spi',name:'SPI',icon:'≋',note:'General purpose SPI2 / 3',signals:[2,3].flatMap(i=>['SCLK','MOSI','MISO','CS0'].map(s=>`SPI${i}_${s}`))},
-  {id:'i2s',name:'I²S',icon:'♫',note:'Digital audio 0 / 1',signals:[0,1].flatMap(i=>['BCLK','WS','DOUT','DIN'].map(s=>`I2S${i}_${s}`))},
-  {id:'pwm',name:'PWM / RMT / CAN',icon:'∿',note:'LEDC, RMT, TWAI',signals:['LEDC_CH0','LEDC_CH1','LEDC_CH2','LEDC_CH3','RMT_TX0','RMT_RX0','TWAI_TX','TWAI_RX']},
-  {id:'adc',name:'Analog input',icon:'∩',note:'Fixed ADC channels',signals:Array.from({length:10},(_,i)=>`ADC1_CH${i}`).concat(Array.from({length:10},(_,i)=>`ADC2_CH${i}`))},
-  {id:'touch',name:'Touch sensing',icon:'◎',note:'Fixed touch pads',signals:Array.from({length:14},(_,i)=>`TOUCH${i+1}`)},
-  {id:'system',name:'USB / JTAG',icon:'⌘',note:'Fixed system pads',signals:['USB_D-','USB_D+','JTAG_TMS','JTAG_TDI','JTAG_TDO','JTAG_TCK']},
-  {id:'board',name:'Onboard hardware',icon:'✦',note:'Fixed board connections',signals:['RGB_LED']}
+  {id:'spi',name:'SPI',icon:'≋',note:'General purpose SPI2 / 3 · controller mode',signals:[2,3].flatMap(i=>['SCLK','MOSI','MISO','CS0'].map(s=>`SPI${i}_${s}`))},
+  {id:'i2s',name:'I²S',icon:'♫',note:'Digital audio 0 / 1 · controller mode',signals:[0,1].flatMap(i=>['BCLK','WS','DOUT','DIN'].map(s=>`I2S${i}_${s}`))},
+  {id:'pwm',name:'PWM / RMT / CAN',icon:'∿',note:'LEDC, RMT, TWAI',signals:['LEDC_CH0','LEDC_CH1','LEDC_CH2','LEDC_CH3','RMT_TX0','RMT_RX0','TWAI_TX','TWAI_RX']}
 ];
-const signalGroup = Object.fromEntries(groups.flatMap(g=>g.signals.map(s=>[s,g.id])));
-const strapping = {
-  0:'Controls ROM download boot mode.',
-  3:'Boot strapping: JTAG source selection.',
-  45:'Boot strapping: VDD_SPI supply selection.',
-  46:'Boot strapping: download mode and ROM output settings.'
-};
-const fixedPins = {'USB_D-':19,'USB_D+':20,'JTAG_TMS':42,'JTAG_TDI':41,'JTAG_TDO':40,'JTAG_TCK':39};
+// SPI and I²S directions here are for the controller role.
+const matrixInputs = new Set([
+  'GPIO_INPUT', 'UART0_RX', 'UART0_CTS', 'UART1_RX', 'UART1_CTS', 'UART2_RX', 'UART2_CTS',
+  'SPI2_MISO', 'SPI3_MISO', 'I2S0_DIN', 'I2S1_DIN', 'RMT_RX0', 'TWAI_RX'
+]);
 
-// ESP32-S3 datasheet v2.2, Tables 2-4 (pp. 21–22), 2-6 (p. 23),
-// 2-8 (p. 24), and priorities in §2.3.5 (pp. 26–27).
-// Use Table 2-4 for exact SPI2 names; the summary in Table 2-9 has shifted labels.
-// Each entry is [IO MUX function number, hardware signal]. GPIO Matrix F1 is omitted.
-const IO_MUX = {
-  8:[[3,'SUBSPICS1']],
-  9:[[3,'SUBSPIHD'],[4,'FSPIHD']],
-  10:[[2,'FSPIIO4'],[3,'SUBSPICS0'],[4,'FSPICS0']],
-  11:[[2,'FSPIIO5'],[3,'SUBSPID'],[4,'FSPID']],
-  12:[[2,'FSPIIO6'],[3,'SUBSPICLK'],[4,'FSPICLK']],
-  13:[[2,'FSPIIO7'],[3,'SUBSPIQ'],[4,'FSPIQ']],
-  14:[[2,'FSPIDQS'],[3,'SUBSPIWP'],[4,'FSPIWP']],
-  15:[[2,'U0RTS']],16:[[2,'U0CTS']],17:[[2,'U1TXD']],
-  18:[[2,'U1RXD'],[3,'CLK_OUT3']],19:[[2,'U1RTS'],[3,'CLK_OUT2']],
-  20:[[2,'U1CTS'],[3,'CLK_OUT1']],
-  26:[[0,'SPICS1']],27:[[0,'SPIHD']],28:[[0,'SPIWP']],29:[[0,'SPICS0']],
-  30:[[0,'SPICLK']],31:[[0,'SPIQ']],32:[[0,'SPID']],
-  33:[[2,'FSPIHD'],[3,'SUBSPIHD'],[4,'SPIIO4']],
-  34:[[2,'FSPICS0'],[3,'SUBSPICS0'],[4,'SPIIO5']],
-  35:[[2,'FSPID'],[3,'SUBSPID'],[4,'SPIIO6']],
-  36:[[2,'FSPICLK'],[3,'SUBSPICLK'],[4,'SPIIO7']],
-  37:[[2,'FSPIQ'],[3,'SUBSPIQ'],[4,'SPIDQS']],
-  38:[[2,'FSPIWP'],[3,'SUBSPIWP']],
-  39:[[0,'MTCK'],[2,'CLK_OUT3'],[3,'SUBSPICS1']],
-  40:[[0,'MTDO'],[2,'CLK_OUT2']],41:[[0,'MTDI'],[2,'CLK_OUT1']],42:[[0,'MTMS']],
-  43:[[0,'U0TXD'],[2,'CLK_OUT1']],44:[[0,'U0RXD'],[2,'CLK_OUT2']],
-  47:[[0,'SPICLK_P_DIFF'],[2,'SUBSPICLK_P_DIFF']],
-  48:[[0,'SPICLK_N_DIFF'],[2,'SUBSPICLK_N_DIFF']]
-};
+function peripheralsFor(board) {
+  const pins = exposedPins(board);
+  const fixed = Object.entries(CHIPS[board.chip].fixedPins).filter(([,pin])=>pins.includes(pin)).map(([sig])=>sig);
+  const groups = [
+    ...matrixGroups,
+    {id:'adc',name:'Analog input',icon:'∩',note:'Fixed ADC channels',signals:fixed.filter(s=>s.startsWith('ADC'))},
+    {id:'dac',name:'Analog output',icon:'∿',note:'Fixed DAC channels',signals:fixed.filter(s=>s.startsWith('DAC'))},
+    {id:'touch',name:'Touch sensing',icon:'◎',note:'Fixed touch pads',signals:fixed.filter(s=>s.startsWith('TOUCH'))},
+    {id:'system',name:fixed.includes('USB_D-')?'USB / JTAG':'JTAG',icon:'⌘',note:'Fixed system pads',signals:fixed.filter(s=>s.startsWith('USB_') || s.startsWith('JTAG_'))},
+    {id:'board',name:'Onboard hardware',icon:'✦',note:'Fixed board connections',signals:['RGB_LED'].filter(s=>Object.values(board.connections).some(c=>c.signal===s))}
+  ].filter(group=>group.signals.length);
+  return {groups, bySignal:new Map(groups.flatMap(g=>g.signals.map(s=>[s,g])))};
+}
+const peripherals = Object.fromEntries(Object.entries(BOARD).map(([id,board])=>[id,peripheralsFor(board)]));
 const hardwareLabels = {
   U0TXD:'UART0_TX',U0RXD:'UART0_RX',U0RTS:'UART0_RTS',U0CTS:'UART0_CTS',
   U1TXD:'UART1_TX',U1RXD:'UART1_RX',U1RTS:'UART1_RTS',U1CTS:'UART1_CTS',
+  U2TXD:'UART2_TX',U2RXD:'UART2_RX',U2RTS:'UART2_RTS',U2CTS:'UART2_CTS',
+  HSPICS0:'SPI2_CS0',HSPID:'SPI2_MOSI',HSPICLK:'SPI2_SCLK',HSPIQ:'SPI2_MISO',
+  VSPICS0:'SPI3_CS0',VSPID:'SPI3_MOSI',VSPICLK:'SPI3_SCLK',VSPIQ:'SPI3_MISO',
   FSPICS0:'SPI2_CS0',FSPID:'SPI2_MOSI',FSPICLK:'SPI2_SCLK',FSPIQ:'SPI2_MISO',
   FSPIHD:'SPI2_QUADHD',FSPIWP:'SPI2_QUADWP',FSPIIO4:'SPI2_IO4',FSPIIO5:'SPI2_IO5',
   FSPIIO6:'SPI2_IO6',FSPIIO7:'SPI2_IO7',FSPIDQS:'SPI2_DQS',
   MTCK:'JTAG_TCK',MTDO:'JTAG_TDO',MTDI:'JTAG_TDI',MTMS:'JTAG_TMS'
 };
-const signalHardware = Object.fromEntries(Object.entries(hardwareLabels).map(([hw,sig])=>[sig,hw]));
-const RTC_I2C = {0:'sar_i2c_scl_0',1:'sar_i2c_sda_0',2:'sar_i2c_scl_1',3:'sar_i2c_sda_1'};
 let state = {board:'devkit-n8',assignments:{...BOARD['devkit-n8'].default},gpioLabels:{},selected:38,armed:null,tab:'pinout',openGroups:new Set(['gpio','uart','i2c','system','board']),search:''};
 let modalCode = '';
 let toastTimer;
@@ -132,8 +112,13 @@ let toastTimer;
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function referenceLink({title,url}) {
+  return `<a href="${escapeHTML(url)}" target="_blank" rel="noopener">${escapeHTML(title)} ↗</a>`;
+}
 function isGPIO(pin) { return Number.isInteger(pin); }
 function currentBoard() { return BOARD[state.board]; }
+function currentChip() { return CHIPS[currentBoard().chip]; }
+function signalGroup(sig) { return peripherals[state.board].bySignal.get(sig); }
 function exposedPins(board=currentBoard()) {
   return [...new Set(Object.values(board.layout).flat().map(row=>row.pin).filter(isGPIO))].sort((a,b)=>a-b);
 }
@@ -142,24 +127,20 @@ function reservedSignal(pin) { return reservation(pin)?.signals?.[pin]; }
 function isReserved(pin) { return !!reservation(pin); }
 function boardConnection(pin) { return currentBoard().connections[pin]; }
 function onBoardDetails(pin) { return boardConnection(pin)?.description || null; }
-function parseSignal(sig) {
-  if (sig in fixedPins) return fixedPins[sig];
-  if (signalGroup[sig]==='board') {
+function fixedPin(sig) {
+  if (signalGroup(sig)?.id==='board') {
     const entry = Object.entries(currentBoard().connections).find(([,c])=>c.signal===sig);
     return entry ? Number(entry[0]) : null;
   }
-  let m = sig.match(/^ADC([12])_CH(\d+)$/);
-  if (m) return (+m[1]===1 ? 1 : 11) + Number(m[2]);
-  m = sig.match(/^TOUCH(\d+)$/);
-  return m ? Number(m[1]) : null;
+  return currentChip().fixedPins[sig] ?? null;
 }
 function checkAssignable(sig,pin) {
-  if (!Object.hasOwn(signalGroup,sig)) return 'Unknown peripheral signal.';
+  if (!signalGroup(sig)) return 'This signal is unavailable on the selected module or board.';
   if (!isGPIO(pin) || !exposedPins().includes(pin)) return 'Not an exposed GPIO on this module or board.';
   if (isReserved(pin)) return reservation(pin).reason;
-  if (signalGroup[sig]==='board' && parseSignal(sig)===null) return 'This module or board has no matching onboard hardware.';
-  const need = parseSignal(sig);
+  const need = fixedPin(sig);
   if (need!==null && need!==pin) return `${sig} uses fixed GPIO${need}; it cannot be routed through the GPIO Matrix.`;
+  if (need===null && currentChip().inputOnly.includes(pin) && !matrixInputs.has(sig)) return `GPIO${pin} is input-only. ${sig} requires an output-capable pin.`;
   return '';
 }
 function getSignalPin(sig) { return Object.keys(state.assignments).find(k=>state.assignments[k]===sig); }
@@ -167,7 +148,7 @@ function signalLabel(sig) {
   return sig.replace('GPIO_OPEN_DRAIN','GPIO open-drain').replace('GPIO_INPUT','GPIO input').replace('GPIO_OUTPUT','GPIO output').replace('RGB_LED','RGB LED data');
 }
 function shorthand(sig) { return sig ? sig.replace('UART','U').replace('GPIO_','').replace('RGB_LED','RGB').replace('I2C','I²C').replace('LEDC_','PWM_') : ''; }
-function isGPIOAssignment(sig) { return signalGroup[sig]==='gpio'; }
+function isGPIOAssignment(sig) { return signalGroup(sig)?.id==='gpio'; }
 function assignmentLabel(pin,sig=state.assignments[pin]) {
   return isGPIOAssignment(sig) ? state.gpioLabels[pin] || `${shorthand(sig)}_${pin}` : shorthand(sig);
 }
@@ -201,36 +182,39 @@ function updateGPIOLabelValidity(pin) {
 }
 function clearAssignment(pin) { delete state.assignments[pin];delete state.gpioLabels[pin]; }
 function matrixPriority(pin) {
-  if (pin>=26 && pin<=32) return 4;
-  return strapping[pin] || [19,20,39,40,41,42,43,44,33,34,35,36,37].includes(pin) ? 3 : 2;
+  const chip = currentChip();
+  if (chip.flashPins.includes(pin)) return 4;
+  return chip.strapping[pin] || chip.cautionPins.includes(pin) || chip.inputOnly.includes(pin) ? 3 : 2;
 }
-function nativeFunction(sig,pin) { return (IO_MUX[pin] || []).find(([,hw])=>hw===signalHardware[sig]); }
+function nativeFunction(sig,pin) { return currentChip().ioMux[pin]?.find(([,hw])=>hardwareLabels[hw]===sig); }
 function nativePins(sig) { return exposedPins().filter(pin=>!isReserved(pin) && nativeFunction(sig,pin)); }
 function routeInfo(sig,pin) {
   if (sig.startsWith('GPIO_')) return {label:'Digital GPIO',note:'Configure the GPIO direction and electrical settings in ESP-IDF.'};
-  if (signalGroup[sig]==='board') return {label:'Fixed board connection',note:'The signal uses the physical PCB connection shown below.'};
+  if (signalGroup(sig)?.id==='board') return {label:'Fixed board connection',note:'The signal uses the physical PCB connection shown below.'};
   const direct = nativeFunction(sig,pin);
-  if (direct) return {label:'P1 · IO MUX capable',note:`${sig} connects directly as ${direct[1]} (F${direct[0]}). The driver must select the native route.${sig.startsWith('SPI2_') ? ' SPI bus routing depends on all used bus signals, not just this pin.' : ''}`};
-  if (parseSignal(sig)!==null) return {label:'P1 · Fixed analog function',note:'This peripheral has a dedicated connection to this pad and cannot use the GPIO Matrix.'};
+  if (direct) return {label:'P1 · IO MUX capable',note:`${sig} connects directly as ${direct[1]} (F${direct[0]}). The driver must select the native route.${signalGroup(sig)?.id==='spi' ? ' SPI bus routing depends on all the signals used on the bus.' : ''}`};
+  if (fixedPin(sig)!==null) return {label:'P1 · Fixed analog function',note:'This peripheral has a dedicated connection to this pad.'};
   const priority = matrixPriority(pin);
   const preferred = nativePins(sig);
-  return {label:`P${priority} · GPIO Matrix`,note:(priority===2 ? 'Flexible routing with no chip-level restriction listed for this pad.' : priority===3 ? 'Flexible routing; this pad also serves a strapping, debug, USB or conditional memory function.' : 'This pad is normally allocated to flash/PSRAM.') + (preferred.length ? ` P1 IO MUX alternatives: ${preferred.map(p=>`GPIO${p}`).join(', ')}.` : '')};
+  const note = currentChip().inputOnly.includes(pin) ? 'This pad can receive signals through the GPIO Matrix.' : priority===2 ? 'This pad supports flexible GPIO Matrix routing.' : 'This pad also serves a dedicated hardware function.';
+  return {label:`P${priority} · GPIO Matrix`,note:note + (preferred.length ? ` P1 IO MUX alternatives: ${preferred.map(p=>`GPIO${p}`).join(', ')}.` : '')};
 }
 function gpioFeatures(pin) {
+  const chip = currentChip();
   const result = [`GPIO Matrix · P${matrixPriority(pin)}`];
-  if (pin>=1 && pin<=10) result.push(`ADC1_CH${pin-1} · P1 analog`);
-  if (pin>=11 && pin<=20) result.push(`ADC2_CH${pin-11} · P1 analog`);
-  if (pin>=1 && pin<=14) result.push(`TOUCH${pin} · P1 analog`);
-  if (pin===15 || pin===16) result.push(`XTAL_32K_${pin===15?'P':'N'} · Analog`);
-  if (strapping[pin]) result.push('Strapping');
-  if ([19,20].includes(pin)) result.push(`USB_D${pin===19?'-':'+'} · P1 analog`);
-  if (pin>=33 && pin<=37) result.push('Octal memory conditional');
+  if (chip.inputOnly.includes(pin)) result.push('Input only · no internal pull-up or pull-down');
+  for (const [signal, pad] of Object.entries(chip.fixedPins)) {
+    if (pad===pin && !signal.startsWith('JTAG_')) result.push(`${signal} · P1 analog`);
+  }
+  if (chip.xtal32k.includes(pin)) result.push(`XTAL_32K_${pin===chip.xtal32k[0]?'P':'N'} · Analog`);
+  if (chip.strapping[pin]) result.push('Strapping');
+  if (chip.octalPins?.includes(pin)) result.push('Octal memory conditional');
   return result;
 }
 function describePin(pin) { return ({EN:'Chip enable / reset',GND:'Electrical ground','3V3':'3.3 V rail','5V':'5 V board supply'})[pin] || String(pin); }
 function pinLocation(pin) {
   const row = Object.values(currentBoard().layout).flat().find(r=>r.pin===pin);
-  return row?.connector ? `${row.connector} · pin ${row.number}` : `Module pad ${row?.number ?? '—'}`;
+  return row?.connector ? `${row.connector} · pin ${row.number}${row.label?' · '+row.label:''}` : `Module pad ${row?.number ?? '—'}`;
 }
 function load() {
   try {
@@ -271,7 +255,7 @@ function diagnosticData() {
   for (const [key,sig] of Object.entries(state.assignments)) {
     const pin = Number(key), err = checkAssignable(sig,pin), connection = boardConnection(pin);
     if (err) result.push({type:'error',title:`GPIO${pin} · Invalid routing`,desc:err});
-    if (strapping[pin]) result.push({type:'warn',title:`GPIO${pin} · Boot strapping`,desc:strapping[pin]});
+    if (currentChip().strapping[pin]) result.push({type:'warn',title:`GPIO${pin} · Boot strapping`,desc:currentChip().strapping[pin]});
     if (connection && sig!==connection.signal) result.push({type:'warn',title:`GPIO${pin} · Shared with board hardware`,desc:`Physically connected to ${connection.description}; the connection cannot be removed in software.`});
   }
   for (const [expected,connection] of Object.entries(currentBoard().connections)) {
@@ -290,8 +274,7 @@ function renderGroups() {
   const holder = $('groupList'), query = state.search.toLowerCase().trim();
   holder.replaceChildren();
   let count = 0;
-  for (const group of groups) {
-    if (group.id==='board' && !Object.values(currentBoard().connections).some(c=>signalGroup[c.signal]==='board')) continue;
+  for (const group of peripherals[state.board].groups) {
     const matching = group.signals.filter(sig=>!query || `${sig} ${group.name} ${group.note}`.toLowerCase().includes(query));
     if (!matching.length) continue;
     count += matching.length;
@@ -330,8 +313,8 @@ function pinButton(pin) {
   let cls = 'pin-button';
   if (isGPIO(pin)) {
     if (isReserved(pin)) cls += ' reserved';
-    else if (state.assignments[pin]) cls += strapping[pin]?' warning':' used';
-    else if (strapping[pin] || onBoardDetails(pin)) cls += ' warning';
+    else if (state.assignments[pin]) cls += currentChip().strapping[pin]?' warning':' used';
+    else if (currentChip().strapping[pin] || onBoardDetails(pin)) cls += ' warning';
     if (state.selected===pin) cls += ' selected';
     if (state.armed) {
       const error = checkAssignable(state.armed,pin);
@@ -349,7 +332,7 @@ function pinButton(pin) {
 }
 function rowPin(row,side) {
   const {pin,number} = row, sig = state.assignments[pin], reserved = isReserved(pin);
-  const label = sig ? assignmentLabel(pin,sig) : reserved ? reservedSignal(pin)?.name || 'Reserved' : boardConnection(pin)?.label || '';
+  const label = sig ? assignmentLabel(pin,sig) : reserved ? reservedSignal(pin)?.name || 'Reserved' : boardConnection(pin)?.label || row.label || '';
   const labelClass = reserved ? 'bad-label' : sig ? 'assigned-label' : 'board-label';
   const name = `<span class="pin-name ${side}" title="${escapeHTML(label)}"><span class="${labelClass}">${escapeHTML(label || '—')}</span></span>`;
   const numberHTML = `<span class="pin-number">${number}</span>`;
@@ -357,7 +340,8 @@ function rowPin(row,side) {
 }
 function boardCore() {
   const board = currentBoard(), p = board.presentation;
-  return `<div class="board-core"><div class="trace"></div><div class="trace two"></div>${p.usbConnector?'<div class="usb-top"></div>':''}<div class="silk-head">${p.silkLines.map(escapeHTML).join('<br/>')}</div><div class="module-chip"><div class="antenna"></div><div class="module-brand">${escapeHTML(p.moduleBrand)}</div><div class="module-model">${escapeHTML(p.moduleName)}</div><div class="module-model">${escapeHTML(board.flash)} FLASH · ${escapeHTML(board.psram)} PSRAM</div><div class="module-mark">${'<i></i>'.repeat(12)}</div></div><div class="board-bottom">${p.componentRows.map(row=>`<div class="component-row">${row.map(c=>`<span class="component ${escapeHTML(c.tone || '')}">${escapeHTML(c.label)}</span>`).join('')}</div>`).join('')}<div class="header-bottom">${escapeHTML(p.footer)}</div></div></div>`;
+  const usb = p.usbConnector ? `<div class="usb-top${p.usbConnector==='bottom'?' usb-bottom':''}"></div>` : '';
+  return `<div class="board-core"><div class="trace"></div><div class="trace two"></div>${usb}<div class="silk-head">${p.silkLines.map(escapeHTML).join('<br/>')}</div><div class="module-chip"><div class="antenna"></div><div class="module-brand">${escapeHTML(p.moduleBrand)}</div><div class="module-model">${escapeHTML(p.moduleName)}</div><div class="module-model">${escapeHTML(board.flash)} FLASH · ${escapeHTML(board.psram)} PSRAM</div><div class="module-mark">${'<i></i>'.repeat(12)}</div></div><div class="board-bottom">${p.componentRows.map(row=>`<div class="component-row">${row.map(c=>`<span class="component ${escapeHTML(c.tone || '')}">${escapeHTML(c.label)}</span>`).join('')}</div>`).join('')}<div class="header-bottom">${escapeHTML(p.footer)}</div></div></div>`;
 }
 function renderDiagram() {
   const board = currentBoard(), native = state.armed ? nativePins(state.armed) : [];
@@ -399,30 +383,35 @@ function assign(sig,pin) {
   save();
 }
 function hardwareCapabilities(pin) {
+  const chip = currentChip();
+  const datasheet = currentBoard().references.chip;
+  const pinReference = referenceLink({...datasheet, url:(datasheet.path || datasheet.url) + (datasheet.section || '')});
   let html = `<label class="form-title">Hardware capabilities</label><div class="cap-list">${gpioFeatures(pin).map(x=>`<span>${x}</span>`).join('')}</div>`;
-  const functions = IO_MUX[pin] || [];
+  const functions = chip.ioMux[pin] || [];
   if (functions.length) {
     html += `<div class="capability-label">P1 · Direct IO MUX functions</div><div class="cap-list">${functions.map(([fn,name])=>`<span class="direct-cap" title="${escapeHTML(name)} · IO MUX F${fn}">${escapeHTML(hardwareLabels[name] || name)} · F${fn}</span>`).join('')}</div>`;
     html += '<div class="form-hint">IO MUX bypasses the GPIO Matrix for a direct peripheral connection. Prefer native routes when digital timing matters; the GPIO Matrix offers more pin choices. Driver configuration selects the route.</div>';
-    if (functions.some(([,name])=>name.startsWith('SUBSPI') || /^SPI/.test(name))) html += '<div class="form-hint">SPI2_… labels identify general-purpose SPI2. Raw SUBSPI… and other SPI… hardware names refer to SPI0/1 memory interfaces.</div>';
+    if (functions.some(([,name])=>name.startsWith('SUBSPI') || /^SPI/.test(name))) html += '<div class="form-hint">This pad also has IO MUX functions for the SPI0/1 memory bus.</div>';
   }
-  if (pin>=0 && pin<=21) {
-    html += `<div class="capability-label">RTC IO MUX · Low-power domain</div><div class="cap-list"><span class="rtc-cap">RTC_GPIO${pin} · F0</span>${RTC_I2C[pin]?`<span class="rtc-cap">${RTC_I2C[pin]} · F3</span>`:''}</div><div class="form-hint">RTC IO MUX connects this pad to RTC GPIO and the ULP coprocessor for supported low-power and deep-sleep functions. An RTC-capable pad alone does not keep ordinary UART, SPI or I²C running in deep sleep.${RTC_I2C[pin]?' The sar_i2c signals are RTC functions, separate from I²C0/1 in the peripheral list.':''}</div>`;
+  const rtc = chip.rtcPins.indexOf(pin);
+  if (rtc!==-1) {
+    html += `<div class="capability-label">RTC IO MUX · Low-power domain</div><div class="cap-list"><span class="rtc-cap">RTC_GPIO${rtc} · F0</span>${chip.rtcI2c[pin]?`<span class="rtc-cap">${chip.rtcI2c[pin]}</span>`:''}</div><div class="form-hint">RTC IO MUX connects this pad to RTC GPIO and the ULP coprocessor for supported low-power and deep-sleep functions. An RTC-capable pad alone does not keep ordinary UART, SPI or I²C running in deep sleep.${chip.rtcI2c[pin]?' The RTC I²C signals are separate from I²C0/1 in the peripheral list.':''}</div>`;
   }
-  html += '<details class="routing-help"><summary>How to read pin priorities</summary><p><strong>P1</strong> is a direct peripheral connection. <strong>P2</strong> is a GPIO Matrix choice without the chip restrictions listed in the datasheet. <strong>P3</strong> needs care around strapping, USB, debugging or conditional Octal memory. <strong>P4</strong> is normally allocated to flash/PSRAM.</p><p>Priority depends on the peripheral signal. A pin can offer P1 for one signal and P3 Matrix routing for another. Module reservations and PCB connections still apply.</p><p>Native SPI2 pads must be selected for the used bus signals to enable the direct bus route; a single native pin does not guarantee IO MUX use.</p><p>Source: <a href="misc/esp32-s3_datasheet_en.pdf#page=26" target="_blank" rel="noopener">ESP32-S3 datasheet §2.3, pp. 20–27 ↗</a></p></details>';
+  html += `<details class="routing-help"><summary>How to read pin priorities</summary><p><strong>P1</strong> is a direct peripheral connection. <strong>P2</strong> is a general-purpose GPIO Matrix route. <strong>P3</strong> marks pins with direction restrictions or shared functions such as strapping or debugging. <strong>P4</strong> marks the flash/PSRAM bus.</p><p>Priority depends on the peripheral signal. A pin can offer P1 for one signal and P3 Matrix routing for another. Module reservations and PCB connections still apply.</p><p>Direct SPI routing requires native pads for all signals used on the bus.</p><p>${pinReference}</p></details>`;
   return html;
 }
 function renderInspector() {
-  const pin = state.selected, sig = state.assignments[pin], reserved = isReserved(pin), connection = boardConnection(pin), warn = strapping[pin] || connection;
+  const pin = state.selected, sig = state.assignments[pin], reserved = isReserved(pin), connection = boardConnection(pin);
+  const strap = currentChip().strapping[pin], warn = strap || connection;
   const status = reserved?'RESERVED':sig?'ASSIGNED':warn?'CAUTION':'AVAILABLE';
   const cls = reserved?'reserved':sig?'':warn?'caution':'';
   let options = '<option value="">— Unassigned / free GPIO —</option>';
-  for (const group of groups) {
+  for (const group of peripherals[state.board].groups) {
     const valid = group.signals.filter(s=>!checkAssignable(s,pin));
     if (!valid.length) continue;
     options += `<optgroup label="${group.name}">${valid.map(s=>`<option value="${s}" ${s===sig?'selected':''}>${signalLabel(s)}${group.id==='gpio'||group.id==='board'?'':` — ${routeInfo(s,pin).label}`}</option>`).join('')}</optgroup>`;
   }
-  let html = `<div class="selected-top"><div class="selected-gpio"><small>${escapeHTML(pinLocation(pin))}</small>GPIO${pin}</div><span class="status-badge ${cls}">${status}</span></div><div class="pin-meta"><span>ESP32-S3</span><span>${pin<=21?'RTC-domain':'Digital pad'}</span></div><label class="form-title" for="pinFunction">Peripheral signal</label><select id="pinFunction" class="form-select" ${reserved?'disabled':''}>${options}</select><div class="form-hint">${reserved?'This pad is reserved by the selected module.':sig?`${signalLabel(sig)} is assigned here. Select another signal to replace it.`:'Choose a signal to bind to this GPIO, or select one in the left panel.'}</div>`;
+  let html = `<div class="selected-top"><div class="selected-gpio"><small>${escapeHTML(pinLocation(pin))}</small>GPIO${pin}</div><span class="status-badge ${cls}">${status}</span></div><div class="pin-meta"><span>${currentBoard().chip}</span><span>${currentChip().rtcPins.includes(pin)?'RTC-domain':'Digital pad'}</span></div><label class="form-title" for="pinFunction">Peripheral signal</label><select id="pinFunction" class="form-select" ${reserved?'disabled':''}>${options}</select><div class="form-hint">${reserved?'This pad is reserved by the selected module.':sig?`${signalLabel(sig)} is assigned here. Select another signal to replace it.`:'Choose a signal to bind to this GPIO, or select one in the left panel.'}</div>`;
   if (isGPIOAssignment(sig) && !reserved) html += `<label class="form-title" for="gpioLabel">Signal name</label><input id="gpioLabel" class="form-select" type="text" maxlength="40" pattern="[A-Za-z][A-Za-z0-9_]*" value="${escapeHTML(state.gpioLabels[pin] || '')}" placeholder="${escapeHTML(`${shorthand(sig)}_${pin}`)}" autocomplete="off" spellcheck="false" aria-describedby="gpioLabelHint gpioLabelError gpioMacroHint"/><div class="form-hint" id="gpioLabelHint">Start with a letter; use letters, digits and single underscores, for example LIMIT_SWITCH. Leave empty to use ${shorthand(sig)}_${pin}.</div><div id="gpioLabelError" class="form-hint label-error hidden" role="alert"></div><div class="form-hint mono" id="gpioMacroHint"></div>`;
   if (sig && !reserved) {
     const route = routeInfo(sig,pin);
@@ -430,7 +419,7 @@ function renderInspector() {
   }
   html += `<div class="inspect-actions"><button class="btn" id="clearPinBtn" ${!sig?'disabled':''}>Clear function</button><button class="btn ghost" id="jumpAssignedBtn">View table ↗</button></div>`;
   if (reserved) html += `<div class="notice red"><span class="note-icon">⦸</span><span>${reservedSignal(pin)?`<strong>${escapeHTML(reservedSignal(pin).name)}</strong> · ${escapeHTML(reservedSignal(pin).description)}. `:''}${escapeHTML(reservation(pin).reason)}</span></div>`;
-  else if (strapping[pin]) html += `<div class="notice"><span class="note-icon">⚠</span><span>${strapping[pin]} Avoid driving unsafe levels during reset.</span></div>`;
+  else if (strap) html += `<div class="notice"><span class="note-icon">⚠</span><span>${strap} Avoid driving unsafe levels during reset.</span></div>`;
   if (connection) html += `<div class="notice ${connection.signal==='RGB_LED'?'green':''}"><span class="note-icon">↳</span><span><strong>Board connection:</strong> ${escapeHTML(connection.description)}. This is a fixed PCB connection even if you change the configured signal.</span></div>`;
   html += hardwareCapabilities(pin);
   $('pinInspector').innerHTML = html;
@@ -472,19 +461,23 @@ function renderDiagnostics(diags) {
 function renderAssignments() {
   const list = Object.entries(state.assignments).sort((a,b)=>Number(a[0])-Number(b[0]));
   let html = `<div class="assignment-tools"><h3>Signal assignments <span style="color:#879eb5;font-size:12px">(${list.length})</span></h3><div style="display:flex;gap:7px"><button class="btn tiny" id="csvBtn">Export CSV</button><button class="btn tiny ghost" id="clearAllBtn">Clear all</button></div></div>`;
-  if (list.length) html += `<table class="list-table"><thead><tr><th>Pin</th><th>Assigned signal</th><th>Category</th><th>Board context</th><th></th></tr></thead><tbody>${list.map(([pin,sig])=>`<tr><td><button class="btn tiny ghost" data-focus-pin="${pin}">GPIO${pin} ↗</button></td><td><span class="tag">${escapeHTML(isGPIOAssignment(sig)?assignmentLabel(pin,sig):sig)}</span>${isGPIOAssignment(sig)?`<small class="assignment-mode">${signalLabel(sig)}</small>`:''}</td><td>${groups.find(g=>g.id===signalGroup[sig])?.name || '—'}</td><td>${escapeHTML(reservation(Number(pin))?.reason || onBoardDetails(Number(pin)) || '—')}</td><td><button data-clear-pin="${pin}" class="btn tiny ghost" aria-label="Clear GPIO${pin}">×</button></td></tr>`).join('')}</tbody></table>`;
+  if (list.length) html += `<table class="list-table"><thead><tr><th>Pin</th><th>Assigned signal</th><th>Category</th><th>Board context</th><th></th></tr></thead><tbody>${list.map(([pin,sig])=>`<tr><td><button class="btn tiny ghost" data-focus-pin="${pin}">GPIO${pin} ↗</button></td><td><span class="tag">${escapeHTML(isGPIOAssignment(sig)?assignmentLabel(pin,sig):sig)}</span>${isGPIOAssignment(sig)?`<small class="assignment-mode">${signalLabel(sig)}</small>`:''}</td><td>${signalGroup(sig)?.name || '—'}</td><td>${escapeHTML(reservation(Number(pin))?.reason || onBoardDetails(Number(pin)) || '—')}</td><td><button data-clear-pin="${pin}" class="btn tiny ghost" aria-label="Clear GPIO${pin}">×</button></td></tr>`).join('')}</tbody></table>`;
   else html += '<div class="empty-state"><strong>No assigned signals</strong>Use the left peripheral list or select a pin to start mapping.</div>';
   $('assignmentsView').innerHTML = html;
   $('assignmentsView').querySelectorAll('[data-focus-pin]').forEach(e=>e.onclick=()=>{state.selected=Number(e.dataset.focusPin);state.tab='pinout';render();});
   $('assignmentsView').querySelectorAll('[data-clear-pin]').forEach(e=>e.onclick=()=>{clearAssignment(e.dataset.clearPin);render();save();});
   $('csvBtn').onclick = ()=>{
-    const lines = ['GPIO,Signal,Category,Board connection',...list.map(([pin,sig])=>[pin,sig,signalGroup[sig],onBoardDetails(Number(pin)) || ''].map(x=>`"${String(x).replaceAll('"','""')}"`).join(','))];
-    download('esp32_s3_pins.csv',lines.join('\r\n'),'text/csv');
+    const lines = ['GPIO,Signal,Category,Board connection',...list.map(([pin,sig])=>[pin,sig,signalGroup(sig).id,onBoardDetails(Number(pin)) || ''].map(x=>`"${String(x).replaceAll('"','""')}"`).join(','))];
+    download(currentBoard().chip.toLowerCase().replaceAll('-','_')+'_pins.csv',lines.join('\r\n'),'text/csv');
   };
   $('clearAllBtn').onclick = ()=>{if (window.confirm('Clear all signal assignments on this device?')) {state.assignments={};state.gpioLabels={};render();save();}};
 }
 function render() {
   $('boardSelect').value = state.board;
+  const {chip, references} = currentBoard();
+  $('chipFamily').textContent = chip+' family';
+  $('referenceLinks').innerHTML = [references.schematic, references.manual, references.module].map(referenceLink).join('<br/>');
+  $('boardGuide').href = references.guide.url;
   const diags = diagnosticData(), exposed = exposedPins();
   $('sTotal').textContent = exposed.length;
   $('sUsed').textContent = Object.keys(state.assignments).length;
@@ -504,7 +497,7 @@ function exportHeader() {
   const issue = gpioLabelIssues()[0];
   if (issue) throw new Error(`GPIO${issue.pin}: ${issue.error}`);
   const name = currentBoard().name.replaceAll('*/','* /').replace(/[\r\n]/g,' ');
-  let header = `/*\n * ESP32-S3 pin assignments — ${name}\n * Generated by ESP32 PIN STUDIO.\n */\n#ifndef BSP_H\n#define BSP_H\n\n#include "driver/gpio.h"\n\n`;
+  let header = `/*\n * ${currentBoard().chip} pin assignments — ${name}\n * Generated by ESP32 PIN STUDIO.\n */\n#ifndef BSP_H\n#define BSP_H\n\n#include "driver/gpio.h"\n\n`;
   for (const [pin,sig] of Object.entries(state.assignments).sort((a,b)=>Number(a[0])-Number(b[0]))) {
     header += `#define ${macroName(pin,sig).padEnd(25,' ')} GPIO_NUM_${pin}\n`;
   }

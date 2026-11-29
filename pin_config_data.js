@@ -22,6 +22,125 @@
 (function () {
   'use strict';
 
+  function channels(prefix, pins, first = 0) {
+    return Object.fromEntries(pins.map((pin, index) => [prefix + (first + index), pin]));
+  }
+
+  const chips = {
+    'ESP32-S3': {
+      fixedPins: {
+        ...channels('ADC1_CH', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+        ...channels('ADC2_CH', [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]),
+        ...channels('TOUCH', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], 1),
+        'USB_D-': 19, 'USB_D+': 20, JTAG_TMS: 42, JTAG_TDI: 41, JTAG_TDO: 40, JTAG_TCK: 39
+      },
+      strapping: {
+        0: 'Controls ROM download boot mode.',
+        3: 'Boot strapping: JTAG source selection.',
+        45: 'Boot strapping: VDD_SPI supply selection.',
+        46: 'Boot strapping: download mode and ROM output settings.'
+      },
+      inputOnly: [],
+      flashPins: [26, 27, 28, 29, 30, 31, 32],
+      cautionPins: [19, 20, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44],
+      octalPins: [33, 34, 35, 36, 37],
+      xtal32k: [15, 16],
+      rtcPins: Array.from({length: 22}, (_, index) => index),
+      rtcI2c: {0: 'sar_i2c_scl_0 · F3', 1: 'sar_i2c_sda_0 · F3', 2: 'sar_i2c_scl_1 · F3', 3: 'sar_i2c_sda_1 · F3'},
+      // ESP32-S3 datasheet v2.2, Tables 2-4, 2-6 and 2-8. Use Table 2-4
+      // for SPI2 names. Each entry is [IO MUX function number, hardware signal].
+      ioMux: {
+        8: [[3,'SUBSPICS1']],
+        9: [[3,'SUBSPIHD'],[4,'FSPIHD']],
+        10: [[2,'FSPIIO4'],[3,'SUBSPICS0'],[4,'FSPICS0']],
+        11: [[2,'FSPIIO5'],[3,'SUBSPID'],[4,'FSPID']],
+        12: [[2,'FSPIIO6'],[3,'SUBSPICLK'],[4,'FSPICLK']],
+        13: [[2,'FSPIIO7'],[3,'SUBSPIQ'],[4,'FSPIQ']],
+        14: [[2,'FSPIDQS'],[3,'SUBSPIWP'],[4,'FSPIWP']],
+        15: [[2,'U0RTS']], 16: [[2,'U0CTS']], 17: [[2,'U1TXD']],
+        18: [[2,'U1RXD'],[3,'CLK_OUT3']], 19: [[2,'U1RTS'],[3,'CLK_OUT2']],
+        20: [[2,'U1CTS'],[3,'CLK_OUT1']],
+        26: [[0,'SPICS1']], 27: [[0,'SPIHD']], 28: [[0,'SPIWP']], 29: [[0,'SPICS0']],
+        30: [[0,'SPICLK']], 31: [[0,'SPIQ']], 32: [[0,'SPID']],
+        33: [[2,'FSPIHD'],[3,'SUBSPIHD'],[4,'SPIIO4']],
+        34: [[2,'FSPICS0'],[3,'SUBSPICS0'],[4,'SPIIO5']],
+        35: [[2,'FSPID'],[3,'SUBSPID'],[4,'SPIIO6']],
+        36: [[2,'FSPICLK'],[3,'SUBSPICLK'],[4,'SPIIO7']],
+        37: [[2,'FSPIQ'],[3,'SUBSPIQ'],[4,'SPIDQS']],
+        38: [[2,'FSPIWP'],[3,'SUBSPIWP']],
+        39: [[0,'MTCK'],[2,'CLK_OUT3'],[3,'SUBSPICS1']],
+        40: [[0,'MTDO'],[2,'CLK_OUT2']], 41: [[0,'MTDI'],[2,'CLK_OUT1']], 42: [[0,'MTMS']],
+        43: [[0,'U0TXD'],[2,'CLK_OUT1']], 44: [[0,'U0RXD'],[2,'CLK_OUT2']],
+        47: [[0,'SPICLK_P_DIFF'],[2,'SUBSPICLK_P_DIFF']],
+        48: [[0,'SPICLK_N_DIFF'],[2,'SUBSPICLK_N_DIFF']]
+      }
+    },
+    ESP32: {
+      fixedPins: {
+        ...channels('ADC1_CH', [36, 37, 38, 39, 32, 33, 34, 35]),
+        ...channels('ADC2_CH', [4, 0, 2, 15, 13, 12, 14, 27, 25, 26]),
+        ...channels('TOUCH', [4, 0, 2, 15, 13, 12, 14, 27, 33, 32]),
+        DAC_1: 25, DAC_2: 26, JTAG_TMS: 14, JTAG_TDI: 12, JTAG_TDO: 15, JTAG_TCK: 13
+      },
+      strapping: {
+        0: 'Selects download mode when held low during reset with GPIO2 low or floating.',
+        2: 'Must be low or floating to enter download mode.',
+        5: 'Selects SDIO slave timing at reset.',
+        12: 'Selects the flash supply voltage. The 3.3 V flash on this module requires GPIO12 low at reset.',
+        15: 'Controls ROM boot messages and SDIO slave timing at reset.'
+      },
+      inputOnly: [34, 35, 36, 37, 38, 39],
+      flashPins: [6, 7, 8, 9, 10, 11],
+      cautionPins: [1, 3, 12, 13, 14, 15],
+      xtal32k: [32, 33],
+      // Array index is the RTC GPIO number.
+      rtcPins: [36, 37, 38, 39, 34, 35, 25, 26, 33, 32, 4, 0, 2, 15, 13, 12, 14, 27],
+      rtcI2c: {0: 'I2C_SDA · F1', 2: 'I2C_SCL · F1', 4: 'I2C_SCL · F1', 15: 'I2C_SDA · F1'},
+      // ESP32 Technical Reference Manual, IO MUX Functions List. GPIO functions are omitted.
+      ioMux: {
+        0: [[1,'CLK_OUT1'],[5,'EMAC_TX_CLK']],
+        1: [[0,'U0TXD'],[1,'CLK_OUT3'],[5,'EMAC_RXD2']],
+        2: [[1,'HSPIWP'],[3,'HS2_DATA0'],[4,'SD_DATA0']],
+        3: [[0,'U0RXD'],[1,'CLK_OUT2']],
+        4: [[1,'HSPIHD'],[3,'HS2_DATA1'],[4,'SD_DATA1'],[5,'EMAC_TX_ER']],
+        5: [[1,'VSPICS0'],[3,'HS1_DATA6'],[5,'EMAC_RX_CLK']],
+        6: [[0,'SD_CLK'],[1,'SPICLK'],[3,'HS1_CLK'],[4,'U1CTS']],
+        7: [[0,'SD_DATA0'],[1,'SPIQ'],[3,'HS1_DATA0'],[4,'U2RTS']],
+        8: [[0,'SD_DATA1'],[1,'SPID'],[3,'HS1_DATA1'],[4,'U2CTS']],
+        9: [[0,'SD_DATA2'],[1,'SPIHD'],[3,'HS1_DATA2'],[4,'U1RXD']],
+        10: [[0,'SD_DATA3'],[1,'SPIWP'],[3,'HS1_DATA3'],[4,'U1TXD']],
+        11: [[0,'SD_CMD'],[1,'SPICS0'],[3,'HS1_CMD'],[4,'U1RTS']],
+        12: [[0,'MTDI'],[1,'HSPIQ'],[3,'HS2_DATA2'],[4,'SD_DATA2'],[5,'EMAC_TXD3']],
+        13: [[0,'MTCK'],[1,'HSPID'],[3,'HS2_DATA3'],[4,'SD_DATA3'],[5,'EMAC_RX_ER']],
+        14: [[0,'MTMS'],[1,'HSPICLK'],[3,'HS2_CLK'],[4,'SD_CLK'],[5,'EMAC_TXD2']],
+        15: [[0,'MTDO'],[1,'HSPICS0'],[3,'HS2_CMD'],[4,'SD_CMD'],[5,'EMAC_RXD3']],
+        16: [[3,'HS1_DATA4'],[4,'U2RXD'],[5,'EMAC_CLK_OUT']],
+        17: [[3,'HS1_DATA5'],[4,'U2TXD'],[5,'EMAC_CLK_OUT_180']],
+        18: [[1,'VSPICLK'],[3,'HS1_DATA7']],
+        19: [[1,'VSPIQ'],[3,'U0CTS'],[5,'EMAC_TXD0']],
+        21: [[1,'VSPIHD'],[5,'EMAC_TX_EN']],
+        22: [[1,'VSPIWP'],[3,'U0RTS'],[5,'EMAC_TXD1']],
+        23: [[1,'VSPID'],[3,'HS1_STROBE']],
+        25: [[5,'EMAC_RXD0']], 26: [[5,'EMAC_RXD1']], 27: [[5,'EMAC_RX_DV']]
+      }
+    }
+  };
+
+  const s3References = {
+    chip: {title: 'ESP32-S3 Series Datasheet', path: 'misc/esp32-s3_datasheet_en.pdf', section: '#page=26', url: 'https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf'},
+    schematic: {title: 'ESP32-S3-DevKitC-1 v1.1 schematic', path: 'misc/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf', url: 'https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf'},
+    guide: {title: 'ESP32-S3-DevKitC-1 v1.1 user guide', url: 'https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html'},
+    manual: {title: 'ESP32-S3 technical reference manual', url: 'https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf'},
+    module: {title: 'ESP32-S3-WROOM-1 module datasheet', url: 'https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf'}
+  };
+  const esp32References = {
+    chip: {title: 'ESP32 Series Datasheet', url: 'https://documentation.espressif.com/esp32_datasheet_en.html'},
+    schematic: {title: 'ESP32-DevKitC V4 schematic', url: 'https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf'},
+    guide: {title: 'ESP32-DevKitC V4 user guide', url: 'https://docs.espressif.com/projects/esp-idf/en/v5.2.1/esp32/hw-reference/esp32/get-started-devkitc.html'},
+    manual: {title: 'ESP32 technical reference manual', url: 'https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf'},
+    module: {title: 'ESP32-WROOM-32D module datasheet', url: 'https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.pdf'}
+  };
+
   const moduleLayout = {
     left: ['GND', '3V3', 'EN', 4, 5, 6, 7, 15, 16, 17, 18, 8, 19, 20]
       .map((pin, index) => ({pin, number: index + 1})),
@@ -31,17 +150,19 @@
       .map((pin, index) => ({pin, number: 40 - index}))
   };
 
+  function header(connector, pins, labels = {}) {
+    return pins.map((pin, index) => ({pin, number: index + 1, connector, label: labels[pin]}));
+  }
+
   const devkitLayout = {
-    left: ['3V3', '3V3', 'EN', 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, '5V', 'GND']
-      .map((pin, index) => ({pin, number: index + 1, connector: 'J1'})),
-    right: ['GND', 43, 44, 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 48, 47, 21, 20, 19, 'GND', 'GND']
-      .map((pin, index) => ({pin, number: index + 1, connector: 'J3'})),
+    left: header('J1', ['3V3', '3V3', 'EN', 4, 5, 6, 7, 15, 16, 17, 18, 8, 3, 46, 9, 10, 11, 12, 13, 14, '5V', 'GND']),
+    right: header('J3', ['GND', 43, 44, 1, 2, 42, 41, 40, 39, 38, 37, 36, 35, 0, 45, 48, 47, 21, 20, 19, 'GND', 'GND']),
     bottom: []
   };
 
   const unexposed = [
     {
-      pins: [26, 27, 28, 29, 30, 31, 32],
+      pins: chips['ESP32-S3'].flashPins,
       reason: 'The SPI0/1 flash/PSRAM bus is internal to the WROOM-1 module and is not exposed on its pads.'
     },
     {
@@ -66,6 +187,8 @@
       name,
       short,
       kind: 'module',
+      chip: 'ESP32-S3',
+      references: s3References,
       flash,
       psram,
       octal,
@@ -94,18 +217,41 @@
 
   const modules = {
     'wroom-n8': makeModule('ESP32-S3-WROOM-1-N8', 'WROOM-1-N8', '8 MB', 'None', false),
-    'wroom-n16r8': makeModule('ESP32-S3-WROOM-1-N16R8', 'WROOM-1-N16R8', '16 MB', '8 MB Octal', true)
+    'wroom-n16r8': makeModule('ESP32-S3-WROOM-1-N16R8', 'WROOM-1-N16R8', '16 MB', '8 MB Octal', true),
+    'wroom-32d': {
+      name: 'ESP32-WROOM-32D',
+      chip: 'ESP32',
+      references: esp32References,
+      flash: '4 MB',
+      psram: 'None',
+      octal: false,
+      unexposed: [{pins: [37, 38], reason: 'These GPIOs are internal to the ESP32-WROOM-32D module.'}],
+      reserves: [{
+        pins: chips.ESP32.flashPins,
+        signals: {
+          6: {name: 'CLK', description: 'Flash clock'},
+          7: {name: 'D0', description: 'Flash data bit 0'},
+          8: {name: 'D1', description: 'Flash data bit 1'},
+          9: {name: 'D2', description: 'Flash data bit 2'},
+          10: {name: 'D3', description: 'Flash data bit 3'},
+          11: {name: 'CMD', description: 'Flash chip select'}
+        },
+        reason: 'GPIO6–11 connect to the SPI flash inside the ESP32-WROOM-32D module.'
+      }]
+    }
   };
 
   // A connection persists physically even when its configured signal changes.
   // `signal`, when present, supplies that connection's initial assignment.
+  const uart0Tx = {label: 'UART TX', description: 'UART0 TX to USB–UART bridge RX', signal: 'UART0_TX'};
+  const uart0Rx = {label: 'UART RX', description: 'UART0 RX from USB–UART bridge TX', signal: 'UART0_RX'};
   const devkitConnections = {
     0: {label: 'BOOT', description: 'BOOT pushbutton'},
     19: {label: 'USB D−', description: 'Native USB D− connector', signal: 'USB_D-'},
     20: {label: 'USB D+', description: 'Native USB D+ connector', signal: 'USB_D+'},
     38: {label: 'RGB LED', description: 'Onboard SK68XX RGB LED', signal: 'RGB_LED'},
-    43: {label: 'UART TX', description: 'UART0 TX to USB–UART bridge RX', signal: 'UART0_TX'},
-    44: {label: 'UART RX', description: 'UART0 RX from USB–UART bridge TX', signal: 'UART0_RX'}
+    43: uart0Tx,
+    44: uart0Rx
   };
 
   const devkitPresentation = {
@@ -129,48 +275,67 @@
     ]
   };
 
-  function makeDevkit(moduleId, variant) {
-    const module = modules[moduleId];
+  function makeDevkit(moduleId, board) {
     return {
-      ...module,
+      ...modules[moduleId],
+      ...board,
       module: moduleId,
-      name: `ESP32-S3-DevKitC-1 v1.1 ${variant}`,
-      short: `DevKitC-1 ${variant}`,
       kind: 'devkit',
-      layout: devkitLayout,
-      connections: devkitConnections,
-      default: Object.fromEntries(Object.entries(devkitConnections)
+      default: Object.fromEntries(Object.entries(board.connections)
         .filter(([, connection]) => connection.signal)
-        .map(([pin, connection]) => [pin, connection.signal])),
-      presentation: {...devkitPresentation, subnote: module.presentation.subnote}
+        .map(([pin, connection]) => [pin, connection.signal]))
     };
   }
 
-  // Module profiles are also selectable independently of a development board.
+  function makeS3Devkit(moduleId, variant) {
+    return makeDevkit(moduleId, {
+      name: `ESP32-S3-DevKitC-1 v1.1 ${variant}`,
+      short: `DevKitC-1 ${variant}`,
+      layout: devkitLayout,
+      connections: devkitConnections,
+      presentation: {...devkitPresentation, subnote: modules[moduleId].presentation.subnote}
+    });
+  }
+
   const boards = {
     'wroom-n8': {...modules['wroom-n8'], module: 'wroom-n8'},
     'wroom-n16r8': {...modules['wroom-n16r8'], module: 'wroom-n16r8'},
-    'devkit-n8': makeDevkit('wroom-n8', 'N8'),
-    'devkit-n16r8': makeDevkit('wroom-n16r8', 'N16R8')
+    'devkit-n8': makeS3Devkit('wroom-n8', 'N8'),
+    'devkit-n16r8': makeS3Devkit('wroom-n16r8', 'N16R8'),
+    'devkitc-v4-32d': makeDevkit('wroom-32d', {
+      name: 'ESP32-DevKitC V4 (ESP32-WROOM-32D)',
+      short: 'DevKitC V4',
+      layout: {
+        left: header('J2', ['3V3', 'EN', 36, 39, 34, 35, 32, 33, 25, 26, 27, 14, 12, 'GND', 13, 9, 10, 11, '5V'], {36: 'VP', 39: 'VN'}),
+        right: header('J3', ['GND', 23, 22, 1, 3, 21, 'GND', 19, 18, 5, 17, 16, 4, 0, 2, 15, 8, 7, 6], {1: 'TX', 3: 'RX'}),
+        bottom: []
+      },
+      connections: {
+        0: {label: 'BOOT', description: 'BOOT pushbutton and automatic download circuit'},
+        1: uart0Tx,
+        3: uart0Rx
+      },
+      presentation: {
+        silkLines: ['ESP32-DevKitC V4', 'ESPRESSIF'],
+        moduleName: modules['wroom-32d'].name,
+        moduleBrand: 'ESPRESSIF',
+        revision: 'V4',
+        footer: 'J2 · 19 PINS   |   J3 · 19 PINS',
+        diagramLabel: 'Top view • J2 / J3 headers • Micro-USB at bottom',
+        usbConnector: 'bottom',
+        componentRows: [
+          [{label: 'EN', tone: 'orange'}, {label: '5V LED'}, {label: 'BOOT', tone: 'orange'}],
+          [{label: 'Micro-USB / UART', tone: 'dark'}]
+        ],
+        subnote: 'GPIO6–11 are wired to SPI flash. GPIO34, 35, 36 (VP) and 39 (VN) are input-only and require external resistors for pull-up or pull-down.'
+      }
+    })
   };
 
   window.ESP32_PIN_DATA = {
+    chips,
     modules,
     boards,
-    sources: [
-      {
-        title: 'ESP32-S3 Series Datasheet',
-        path: 'misc/esp32-s3_datasheet_en.pdf',
-        url: 'https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf'
-      },
-      {
-        title: 'ESP32-S3-DevKitC-1 v1.1 schematic',
-        path: 'misc/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf'
-      },
-      {
-        title: 'ESP32-S3-DevKitC-1 v1.1 user guide',
-        url: 'https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html'
-      }
-    ]
+    sources: [...Object.values(s3References), ...Object.values(esp32References)]
   };
 }());
