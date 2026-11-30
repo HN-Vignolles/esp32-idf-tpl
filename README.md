@@ -10,11 +10,9 @@
 ```bash
 mkdir ~/esp_git
 cd ~/esp_git
-git clone --recursive https://github.com/espressif/esp-idf.git
-cd esp-idf
-git checkout vX.Y.Z  # e.g. v5.2.3
-git submodule update --init --recursive
+git clone -b release/v6.1 --recursive https://github.com/espressif/esp-idf.git
 #conda deactivate  # if you are using some conda environment
+cd esp-idf
 ./install.sh [all|esp32]
 . ./export.sh
 ```
