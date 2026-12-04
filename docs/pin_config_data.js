@@ -127,6 +127,7 @@
   };
 
   const s3References = {
+    dimensions: {title: 'ESP32-S3-DevKitC-1 v1.1 dimensions', url: 'https://dl.espressif.com/dl/schematics/esp_idf/DXF_ESP32-S3-DevKitC-1_V1.1_20220429.pdf'},
     chip: {title: 'ESP32-S3 Series Datasheet', path: 'misc/esp32-s3_datasheet_en.pdf', section: '#page=26', url: 'https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf'},
     schematic: {title: 'ESP32-S3-DevKitC-1 v1.1 schematic', path: 'misc/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf', url: 'https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf'},
     guide: {title: 'ESP32-S3-DevKitC-1 v1.1 user guide', url: 'https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html'},
@@ -134,6 +135,7 @@
     module: {title: 'ESP32-S3-WROOM-1 module datasheet', url: 'https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf'}
   };
   const esp32References = {
+    dimensions: {title: 'ESP32-DevKitC V4 dimensions', url: 'https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf'},
     chip: {title: 'ESP32 Series Datasheet', url: 'https://documentation.espressif.com/esp32_datasheet_en.html'},
     schematic: {title: 'ESP32-DevKitC V4 schematic', url: 'https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf'},
     guide: {title: 'ESP32-DevKitC V4 user guide', url: 'https://docs.espressif.com/projects/esp-idf/en/v5.2.1/esp32/hw-reference/esp32/get-started-devkitc.html'},
@@ -171,16 +173,10 @@
     }
   ];
 
-  const modulePresentation = {
-    silkLines: ['ESP32-S3 · RF MODULE', 'TOP VIEW'],
-    moduleName: 'ESP32-S3-WROOM',
-    moduleBrand: 'ESPRESSIF',
-    revision: null,
-    footer: 'MODULE · 40 EDGE PADS',
-    diagramLabel: 'Top view • WROOM-1 40-pad footprint',
-    usbConnector: false,
-    componentRows: []
-  };
+  // Nominal top-view dimensions in mm, from the module datasheets. Side pads
+  // end 1.50 mm above the bottom edge. Bottom pads are centred across the width.
+  const wroomFootprint = {width: 18, height: 25.5, pitch: 1.27, sidePads: 14, firstPinY: 7.49};
+  const s3Footprint = {...wroomFootprint, model: 'ESP32-S3-WROOM-1', antenna: 6, bottomPads: 12};
 
   function makeModule(name, short, flash, psram, octal) {
     return {
@@ -194,6 +190,7 @@
       octal,
       default: {},
       layout: moduleLayout,
+      footprint: s3Footprint,
       connections: {},
       unexposed,
       reserves: octal ? [{
@@ -207,7 +204,7 @@
         reason: 'These module pads are connected to Octal PSRAM and cannot be assigned to other functions.'
       }] : [],
       presentation: {
-        ...modulePresentation,
+        diagramLabel: 'Enlarged top view · WROOM-1 · 40 edge pads',
         subnote: octal
           ? 'Memory variant: GPIO35, GPIO36 and GPIO37 are wired to Octal PSRAM and cannot be assigned.'
           : 'Pins shown are external pads/headers. Flash bus GPIO26–32 is internal to the WROOM module and not brought out.'
@@ -220,6 +217,7 @@
     'wroom-n16r8': makeModule('ESP32-S3-WROOM-1-N16R8', 'WROOM-1-N16R8', '16 MB', '8 MB Octal', true),
     'wroom-32d': {
       name: 'ESP32-WROOM-32D',
+      footprint: {...wroomFootprint, model: 'ESP32-WROOM-32D', antenna: 6.19, bottomPads: 10},
       chip: 'ESP32',
       references: esp32References,
       flash: '4 MB',
@@ -254,24 +252,37 @@
     44: uart0Rx
   };
 
-  const devkitPresentation = {
-    silkLines: ['ESP32-S3 · DEVKITC-1', 'REV 1.1 · ESPRESSIF'],
-    moduleName: 'ESP32-S3-WROOM-1',
-    moduleBrand: 'ESPRESSIF',
-    revision: '1.1',
-    footer: 'J1 · 22 PINS   |   J3 · 22 PINS',
-    diagramLabel: 'Top view • J1 / J3 headers • board revision 1.1',
-    usbConnector: true,
-    componentRows: [
-      [
-        {label: 'BOOT', tone: 'orange'},
-        {label: 'RGB LED', tone: ''},
-        {label: 'RESET', tone: 'orange'}
-      ],
-      [
-        {label: 'USB / UART', tone: 'dark'},
-        {label: 'NATIVE USB', tone: 'dark'}
-      ]
+  // Coordinates in mm from the upper left of the carrier PCB, antenna up.
+  // Header centres follow the dimension drawings. Component centres are read
+  // from the top assembly views. USB x coordinates are at the lower PCB edge.
+  const s3Pcb = {
+    width: 25.4, height: 62.74, pitch: 2.54, firstPinY: 1.4,
+    leftHeaderX: 1.27, rightHeaderX: 24.13, antennaOverhang: 6.3,
+    usb: [{x: 6.0, label: 'UART'}, {x: 19.4, label: 'USB'}],
+    components: [
+      {part: 'regulator', x: 13.3, y: 26.5},
+      {part: 'power-led', x: 19.1, y: 27.9, label: '3V3'},
+      {part: 'rgb-led', x: 7.5, y: 33.8, label: 'RGB'},
+      {part: 'transistor', x: 12.6, y: 33.8},
+      {part: 'transistor', x: 17.8, y: 33.8},
+      {part: 'bridge', x: 13.6, y: 42.7},
+      {part: 'switch', x: 7.6, y: 48.8, label: 'BOOT'},
+      {part: 'switch', x: 17.9, y: 48.8, label: 'RESET'}
+    ]
+  };
+  const v4Pcb = {
+    width: 27.94, height: 48.26, pitch: 2.54, firstPinY: 1.25,
+    leftHeaderX: 1.24, rightHeaderX: 26.64, antennaOverhang: 6.04,
+    extraSidePads: 5, // Exposed lands of the alternate WROVER footprint on each side.
+    usb: [{x: 13.97, label: 'UART'}],
+    components: [
+      {part: 'regulator', x: 14.0, y: 29.1},
+      {part: 'transistor', x: 21.5, y: 28.9},
+      {part: 'transistor', x: 21.5, y: 36.8},
+      {part: 'power-led', x: 6.2, y: 35.2, label: '5V'},
+      {part: 'bridge', x: 14.0, y: 36.0},
+      {part: 'switch', x: 6.0, y: 44.4, rotation: 90, label: 'EN'},
+      {part: 'switch', x: 22.0, y: 44.4, rotation: 90, label: 'BOOT'}
     ]
   };
 
@@ -292,8 +303,9 @@
       name: `ESP32-S3-DevKitC-1 v1.1 ${variant}`,
       short: `DevKitC-1 ${variant}`,
       layout: devkitLayout,
+      pcb: s3Pcb,
       connections: devkitConnections,
-      presentation: {...devkitPresentation, subnote: modules[moduleId].presentation.subnote}
+      presentation: {diagramLabel: 'Top view · J1 / J3 · rev. 1.1', subnote: modules[moduleId].presentation.subnote}
     });
   }
 
@@ -305,6 +317,7 @@
     'devkitc-v4-32d': makeDevkit('wroom-32d', {
       name: 'ESP32-DevKitC V4 (ESP32-WROOM-32D)',
       short: 'DevKitC V4',
+      pcb: v4Pcb,
       layout: {
         left: header('J2', ['3V3', 'EN', 36, 39, 34, 35, 32, 33, 25, 26, 27, 14, 12, 'GND', 13, 9, 10, 11, '5V'], {36: 'VP', 39: 'VN'}),
         right: header('J3', ['GND', 23, 22, 1, 3, 21, 'GND', 19, 18, 5, 17, 16, 4, 0, 2, 15, 8, 7, 6], {1: 'TX', 3: 'RX'}),
@@ -316,17 +329,7 @@
         3: uart0Rx
       },
       presentation: {
-        silkLines: ['ESP32-DevKitC V4', 'ESPRESSIF'],
-        moduleName: modules['wroom-32d'].name,
-        moduleBrand: 'ESPRESSIF',
-        revision: 'V4',
-        footer: 'J2 · 19 PINS   |   J3 · 19 PINS',
-        diagramLabel: 'Top view • J2 / J3 headers • Micro-USB at bottom',
-        usbConnector: 'bottom',
-        componentRows: [
-          [{label: 'EN', tone: 'orange'}, {label: '5V LED'}, {label: 'BOOT', tone: 'orange'}],
-          [{label: 'Micro-USB / UART', tone: 'dark'}]
-        ],
+        diagramLabel: 'Top view · J2 / J3 · V4',
         subnote: 'GPIO6–11 are wired to SPI flash. GPIO34, 35, 36 (VP) and 39 (VN) are input-only and require external resistors for pull-up or pull-down.'
       }
     })

@@ -11,22 +11,157 @@
 .app{min-height:100vh;display:flex;flex-direction:column}.topbar{min-height:72px;padding:12px 23px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#0c1524e8;border-bottom:1px solid var(--edge);position:relative;z-index:3}.brand-title{font-weight:790;font-size:20px;letter-spacing:-.95px}.btn{border:1px solid var(--edge);border-radius:10px;padding:10px 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#c6d4e6;background:linear-gradient(180deg,#19283a,#142034);white-space:nowrap;font-weight:650;transition:border-color .15s,background .15s,transform .12s}.btn:hover{border-color:#48718a;background:#1d3247}.btn:active{transform:translateY(1px)}.btn svg{width:15px;height:15px}.btn.primary{background:linear-gradient(130deg,#46d9c7,#34b2c7);border-color:transparent;color:#09212b;font-weight:800}.btn.primary:hover{filter:brightness(1.12)}.btn.ghost{background:transparent}.btn.danger{border-color:#6e3445;color:#ffaabb}.btn.tiny{font-size:11px;padding:7px 9px}.mobile-menu{display:none}
 .workbench{display:grid;grid-template-columns:285px minmax(400px,1fr) 310px;flex:1;min-height:0}.sidebar,.inspector{background:#0c1523;min-width:0}.sidebar{border-right:1px solid var(--edge)}.inspector{border-left:1px solid var(--edge)}.section-shell{padding:19px 19px 16px}.overline{color:#7b91aa;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.55px}.sidebar-title{display:flex;justify-content:space-between;align-items:center;margin:8px 0 16px}.sidebar-title h2{margin:0;font-size:18px;letter-spacing:-.55px}.light-count{color:var(--dim);font-size:11px}.search{position:relative}.search svg{position:absolute;left:12px;top:12px;width:16px;height:16px;stroke:#7890a8}.search input{width:100%;padding:11px 13px 11px 36px;border-radius:9px;background:#121f30;border:1px solid #283b4f;color:var(--fg);outline:none}.search input::placeholder{color:#70839c}.search input:focus{border-color:#488d9c}.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 9px}.section-head h3{margin:0;font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#91a6c0}.group-list{display:flex;flex-direction:column;gap:7px}.periph-group{border:1px solid #213046;border-radius:10px;background:#111c2d;overflow:hidden}.group-head{display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer;width:100%;text-align:left;border:0;color:#cbd8e7;background:transparent}.group-head:hover{background:#17273a}.group-icon{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#223346;color:#70c9df;font-size:15px;font-weight:750}.group-head-title{flex:1;font-weight:710}.group-head-title small{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:2px}.group-count{font-family:ui-monospace,monospace;color:#92abca;font-size:11px;background:#23354a;border-radius:6px;padding:3px 5px}.chev{width:10px;height:10px;border:solid #7e93ad;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s;margin:0 3px 5px}.periph-group.expanded .chev{transform:rotate(225deg);margin:5px 3px 0}.signal-list{padding:0 8px 8px;display:none}.periph-group.expanded .signal-list{display:block}.signal-item{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border:1px solid transparent;border-radius:7px;background:transparent;text-align:left;color:#abbdd2}.signal-item:hover{background:#203149}.signal-item.armed{color:#c8fff8;background:#153b46;border-color:#2a7d81}.signal-item .signal-dot{width:7px;height:7px;border-radius:50%;border:1px solid #536d89}.signal-item.assigned .signal-dot{background:var(--cyan);border-color:var(--cyan)}.signal-item .signal-name{flex:1;font-family:ui-monospace,monospace;font-size:11px}.signal-item .signal-pin{font-size:10px;font-family:ui-monospace,monospace;color:var(--cyan)}.left-help{border:1px solid #29475a;background:linear-gradient(160deg,#142b3a,#10202f);border-radius:12px;padding:13px;line-height:1.55;margin-top:16px;color:#b0c7d8}.left-help strong{color:#d4f8f3;display:block;margin-bottom:5px}.left-help p{margin:0;font-size:11px}.left-help kbd{background:#27485a;border-radius:4px;padding:2px 5px;color:#c7fff6}.linkbox{margin-top:16px;border-top:1px solid var(--edge);padding-top:13px;color:#8b9eb4;font-size:11px;line-height:1.85}
 .workspace{min-width:0;background:radial-gradient(circle at 50% 38%,#112740 0,#0c1626 46%,#0a1220 100%)}.workspace-top{padding:20px 25px 14px;border-bottom:1px solid #24364a;background:#0f1a2aa6}.context-path{font-size:11px;color:#718ca5;letter-spacing:.25px}.context-path strong{color:#b2c3d9;font-weight:650}.context-path .slash{margin:0 7px;color:#486177}.bigline{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:11px 0 16px}.bigline h1{font-size:23px;letter-spacing:-1px;margin:0}.bigline p{font-size:11px;margin:4px 0 0;color:#91a3b7}.chip-select{background:#16253a;border:1px solid #38516b;color:#d9e9fb;border-radius:9px;padding:11px 33px 11px 13px;max-width:min(360px,100%);font-weight:670;outline:none}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.mini-stat{display:flex;gap:10px;align-items:center;background:#152438;border:1px solid #263a51;border-radius:10px;padding:12px;min-width:0}.mini-stat .stat-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;background:#254455;color:var(--cyan);font-size:16px;flex:none}.mini-stat:nth-child(2) .stat-icon{background:#30405d;color:#76adff}.mini-stat:nth-child(3) .stat-icon{background:#48382e;color:#f5b569}.mini-stat:nth-child(4) .stat-icon{background:#293d47;color:#a5b6ce}.mini-stat strong{display:block;font-size:18px;line-height:1.1}.mini-stat small{color:#839ab1;font-size:10px;display:block;margin-top:4px}.tabs{display:flex;gap:22px;border-bottom:1px solid #26384b;padding:0 25px;background:#111d2d}.tab{border:0;border-bottom:2px solid transparent;background:transparent;color:#8a9db4;padding:13px 0 11px;font-weight:730;font-size:12px}.tab.active{color:#75eadc;border-color:var(--cyan)}.diagram-zone{padding:16px 24px 36px;min-height:650px;position:relative;overflow:auto;background-image:radial-gradient(#33527035 1px,transparent 1px);background-size:18px 18px}.diagram-caption{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:900px;margin:0 auto 14px}.diagram-caption .caption-label{display:flex;gap:8px;align-items:center;color:#a2b6cc;font-size:11px}.tiny-circle{height:8px;width:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px #49e9d277}.arm-hint{font-size:11px;color:#91adc5}.arm-hint em{font-style:normal;color:#6ff2e1;font-family:monospace}.legend{display:flex;flex-wrap:wrap;gap:12px;color:#8ca1b6;font-size:10px;justify-content:center;margin:21px auto 0;max-width:720px}.legend span{display:flex;gap:6px;align-items:center}.legend i{width:8px;height:8px;border-radius:2px;background:#3b5067}.legend .assign{background:var(--cyan)}.legend .warn{background:var(--amber)}.legend .block{background:#784154}.legend .select{background:var(--violet)}
-.board-layout{display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,240px) minmax(150px,1fr);align-items:stretch;gap:12px;max-width:900px;margin:auto}.pin-stack{display:flex;flex-direction:column;justify-content:space-around;gap:3px;z-index:1}.pin-row{display:flex;align-items:center;gap:6px;min-height:27px;width:100%}.pin-row.left{justify-content:flex-end}.pin-row.right{justify-content:flex-start}.pin-number{font-size:9px;color:#6d859d;width:22px;text-align:center}.pin-button{border:1px solid #334a61;background:linear-gradient(180deg,#1b2f42,#132237);border-radius:6px;min-width:65px;height:27px;padding:0 7px;display:flex;align-items:center;justify-content:center;gap:4px;color:#a9bfd5;position:relative;font-size:11px;font-weight:720;transition:background .12s,border-color .12s,box-shadow .12s}.pin-button:hover{border-color:#6fb9c4;background:#254158}.pin-button .indicator{position:absolute;width:5px;height:5px;top:3px;right:3px;border-radius:50%;background:#70869b}.pin-button.used{border-color:#2d8b91;background:linear-gradient(160deg,#155361,#174453);color:#bafff1}.pin-button.used .indicator{background:var(--cyan)}.pin-button.warning{border-color:#a47941;background:linear-gradient(160deg,#4c392d,#3b302c);color:#ffe0ac}.pin-button.warning .indicator{background:var(--amber)}.pin-button.reserved{border-color:#583649;background:#302331;color:#ae7f90;cursor:not-allowed}.pin-button.reserved .indicator{background:#a85d7a}.pin-button.selected{outline:2px solid var(--violet);outline-offset:2px;box-shadow:0 0 17px #ab86fb24}.pin-button.incompatible{opacity:.35}.pin-button.eligible:not(.used):not(.reserved){border-color:#437b77}.pin-button.eligible:hover{border-color:var(--cyan)}.pin-name{flex:1;min-width:0;font-size:11px;color:#a1b8ce;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pin-name.left{text-align:right}.pin-name .assigned-label{color:#68ddcd}.pin-name .board-label{font-size:9px;color:#8494ab}.pin-name .bad-label{color:#ffbf83}.pin-gpio{white-space:nowrap}.board-core{position:relative;border:1px solid #37667a;border-radius:16px;background:linear-gradient(140deg,#0d3540,#0b2635 55%,#0b2331);box-shadow:0 0 0 5px #122738,0 17px 55px #0008;min-height:660px;display:flex;flex-direction:column;align-items:center;padding:18px;overflow:hidden}.board-core:before{content:"";position:absolute;inset:6px;border:1px dashed #6bcfcb24;border-radius:12px;pointer-events:none}.board-core .trace{position:absolute;height:1px;background:#38ab9745;left:0;right:0;top:50%;transform:rotate(14deg)}.board-core .trace.two{top:72%;transform:rotate(-16deg)}.silk-head{font-family:ui-monospace,monospace;color:#78bcab;font-size:10px;font-weight:bold;letter-spacing:1.7px;text-align:center;margin:4px 0 26px}.usb-top{width:72px;height:19px;background:#aab4be;border:4px solid #48505c;border-radius:5px 5px 9px 9px;margin:-21px auto 17px;box-shadow:inset 0 2px 5px #555}.module-chip{margin:18px auto 0;width:100%;max-width:170px;min-height:233px;border:1px solid #658793;background:linear-gradient(150deg,#2b4050,#172331 60%,#263543);border-radius:9px;padding:13px;position:relative;box-shadow:0 9px 24px #0006}.antenna{height:57px;border:1px dashed #a09b65;background:repeating-linear-gradient(0deg,transparent 0 8px,#9c97542b 9px 10px),linear-gradient(90deg,#27333d,#334653);border-radius:4px;margin-bottom:24px;position:relative}.antenna:after{content:"RF / ANT";position:absolute;top:19px;left:0;right:0;text-align:center;color:#b7ab83;font-family:monospace;font-size:10px}.module-brand{font-size:11px;font-weight:900;color:#f3f7f8;letter-spacing:.9px}.module-model{font-size:9px;color:#aec2cf;font-family:monospace;margin-top:7px}.module-mark{margin-top:24px;display:flex;gap:3px;flex-wrap:wrap}.module-mark i{height:7px;width:7px;border-radius:1px;background:#5f7887}.board-bottom{margin-top:auto;width:100%;display:flex;flex-direction:column;gap:16px;align-items:center}.component-row{display:flex;align-items:center;gap:12px}.component{border:1px solid #45746d;background:#154137;color:#aaf5ce;padding:8px;border-radius:6px;font-family:monospace;font-size:9px;text-align:center}.component.orange{border-color:#785a37;background:#443a24;color:#ffd28d}.component.dark{background:#1b3038;border-color:#415768;color:#abbfc9}.header-bottom{font-size:10px;color:#77b8ac;letter-spacing:1.5px}.module-layout{max-width:860px}.module-layout .board-core{min-height:515px}.module-bottom-pins{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;max-width:860px;margin:17px auto 0}.module-bottom-pins .pin-button{min-width:0;height:42px;flex-direction:column;font-size:10px;gap:1px;padding:4px}.module-bottom-pins .pin-number{font-size:8px;width:auto}.module-bottom-pins .pin-gpio{font-size:10px}.module-layout .pin-row{min-height:30px}.module-layout .board-core .module-chip{margin-top:26px}.module-layout .board-core .silk-head{margin-bottom:7px}
+#pinDiagram { container-type: inline-size; }
+.pin-figure {
+  --mm: min(10px, calc((100cqw - 110px) / 28));
+  --pin-step: calc(var(--pitch) * var(--mm));
+  margin: 0 auto;
+  max-width: 820px;
+}
+.pin-figure.bare-module { --mm: min(19px, calc((100cqw - 116px) / 18)); }
+.board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--width) * var(--mm)) minmax(0, 1fr);
+  align-items: start;
+}
+.hardware { display: block; width: 100%; height: auto; overflow: visible; }
+.carrier-pcb { fill: #263b3c; stroke: #78928a; stroke-width: .14; }
+.module-substrate { fill: #324846; stroke: #718780; stroke-width: .12; }
+.unused-land { fill: #899a94; }
+.antenna-copper { fill: none; stroke: #bc9d78; stroke-width: .61; }
+.rf-shield { fill: #b9c7c2; stroke: #758a85; stroke-width: .16; }
+.shield-seam { fill: none; stroke: #d9e2da; stroke-width: .12; }
+.module-etch { fill: #465b57; font: 650 1.34px ui-sans-serif, system-ui, sans-serif; letter-spacing: .12px; }
+.module-id { font: 1.04px ui-monospace, monospace; letter-spacing: .02px; }
+.package-body { fill: #243033; stroke: #586a68; stroke-width: .12; }
+.pcb-silk { fill: #d0dcd3; text-anchor: middle; font: 600 .98px ui-monospace, monospace; letter-spacing: .06px; }
+.contact { color: #bca686; }
+.contact-metal { fill: currentColor; }
+.contact-hit { fill: transparent; }
+.contact[data-pin] { cursor: pointer; }
+.contact.used, .contact.native-route { color: var(--cyan); }
+.contact.warning { color: var(--amber); }
+.contact.reserved { color: #a77486; }
+.contact.incompatible { opacity: .4; }
+.contact.selected { color: var(--violet); }
+.contact[data-pin]:hover { color: #e2f6eb; }
+
+.pin-stack {
+  display: grid;
+  grid-auto-rows: var(--pin-step);
+  margin-top: calc(var(--stack-top) * var(--mm));
+  min-width: 0;
+}
+.pin-row {
+  --pin-ink: #bacbd4;
+  --pin-edge: #425564;
+  --pin-fill: #182a35;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--pin-ink);
+  font: 11px ui-monospace, monospace;
+}
+.pin-row.left { flex-direction: row-reverse; }
+.pin-number { flex: none; width: 1.6em; text-align: center; font-size: 9px; color: #8a9da9; }
+.pin-gpio {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  padding: 0 3px;
+  height: min(22px, calc(var(--pin-step) - 2px));
+  background: var(--pin-fill);
+  border: 1px solid var(--pin-edge);
+  border-radius: 3px;
+  font-weight: 680;
+}
+.pin-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pin-row.used { --pin-ink: #9be8de; --pin-edge: #398c88; --pin-fill: #153c42; }
+.pin-row.warning { --pin-ink: #e8c48c; --pin-edge: #8d7047; --pin-fill: #392f27; }
+.pin-row.reserved { --pin-ink: #ca99a9; --pin-edge: #694656; --pin-fill: #322630; }
+.pin-row.supply { --pin-ink: #a0abb4; --pin-fill: #19232e; cursor: default; }
+.pin-row.eligible .pin-gpio { border-color: #5a9790; }
+.pin-row.native-route .pin-gpio { box-shadow: inset 0 -2px 0 var(--cyan); }
+.pin-row.incompatible { opacity: .42; }
+.pin-row.selected .pin-gpio, .pin-row:focus-visible .pin-gpio { outline: 2px solid var(--violet); outline-offset: -1px; }
+.pin-row:enabled:hover .pin-gpio { border-color: #c4dcd7; }
+.module-bottom-pins { grid-column: 2; display: flex; justify-content: center; }
+.pin-row.bottom { width: var(--pin-step); flex: none; flex-direction: column; padding: 3px 0 0; gap: 3px; }
+.pin-row.bottom .pin-gpio { min-width: 0; width: calc(100% - 1px); padding: 0; }
+.pin-row.bottom .pin-name { writing-mode: vertical-rl; max-height: 9em; font-size: 10px; }
+.pin-figure figcaption { margin-top: 15px; text-align: center; color: #91a8b5; font-size: 11px; line-height: 1.7; }
+@container (max-width: 480px) {
+  .pin-figure { --mm: clamp(6.8px, calc((100cqw - 134px) / 28), 10px); }
+  .pin-figure.bare-module { --mm: clamp(11px, calc((100cqw - 134px) / 18), 19px); }
+  .pin-row { gap: 2px; padding-inline: 1px; font-size: 10px; }
+  .pin-number { font-size: 8px; width: 1.3em; }
+  .pin-name { font-size: 9px; }
+  .pin-gpio { min-width: 24px; padding-inline: 1px; }
+  .pin-row.bottom .pin-gpio { font-size: 9px; }
+}
 .assignment-panel{max-width:900px;margin:0 auto;padding:6px 0 30px}.assignment-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:5px 0 16px}.assignment-tools h3{margin:0;font-size:16px}.list-table{width:100%;border-collapse:collapse;background:#101d2d;border:1px solid #2c3d51;border-radius:10px;overflow:hidden}.list-table th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8197ae;background:#15263a;text-align:left;padding:12px;border-bottom:1px solid #2c3d51}.list-table td{padding:11px 12px;border-bottom:1px solid #233349;color:#c6d6e6}.list-table tr:last-child td{border-bottom:0}.list-table .tag{border:1px solid #347a7f;background:#183d47;padding:3px 7px;border-radius:5px;color:#8ef3df;font-family:monospace;font-size:11px}.empty-state{text-align:center;padding:47px 15px;color:#899eb4}.empty-state strong{display:block;margin:8px 0;color:#c2d5e5}
 .inspector .section-shell{padding:21px 19px}.inspector-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.inspector-title h2{font-size:17px;margin:0;letter-spacing:-.4px}.selected-card{border:1px solid #31516a;background:linear-gradient(150deg,#183246,#121f34);border-radius:13px;padding:16px}.selected-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.selected-gpio{font-size:28px;font-weight:850;letter-spacing:-1px}.selected-gpio small{font-size:11px;color:#8ca6bc;display:block;letter-spacing:0;margin-bottom:4px;font-weight:650}.status-badge{font-size:10px;border-radius:99px;padding:5px 9px;background:#244b4a;border:1px solid #367e72;color:#8ff4db;font-weight:750}.status-badge.reserved{background:#422c3a;border-color:#80576c;color:#eda6bf}.status-badge.caution{background:#4d3c2c;border-color:#8d6944;color:#f9cb89}.pin-meta{display:flex;gap:7px;margin:15px 0 12px;flex-wrap:wrap}.pin-meta span{font-family:monospace;font-size:10px;padding:5px 7px;border-radius:6px;background:#223b50;color:#abc6d9}.form-title{display:block;color:#849ab3;font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:1.1px;margin:19px 0 8px}.form-select{width:100%;padding:11px;border:1px solid #3b5770;border-radius:8px;color:#e6f3ff;background:#102237;outline:none}.form-select:disabled{opacity:.55;cursor:not-allowed}.form-hint{font-size:11px;color:#90a5ba;line-height:1.55;margin-top:9px}.inspect-actions{display:flex;gap:8px;margin-top:13px}.inspect-actions .btn{flex:1}.notice{display:flex;gap:9px;padding:11px;border-radius:9px;background:#34301e;border:1px solid #71613c;color:#f4d9a1;font-size:11px;line-height:1.5;margin-top:13px}.notice.red{background:#3b2732;border-color:#754151;color:#ffb5c2}.notice.green{background:#1b3431;border-color:#2a685e;color:#97e2c6}.note-icon{font-size:15px;font-weight:850}.cap-list{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0}.cap-list span{font-size:10px;background:#243449;color:#a4bfdd;border:1px solid #34516b;border-radius:6px;padding:5px 7px}.divider{height:1px;background:#27374b;margin:22px 0}.diag-header{display:flex;justify-content:space-between;align-items:center}.diag-header h3{font-size:12px;margin:0}.diag-count{font-family:monospace;color:#f3c07f}.diag-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}.diag-item{border-radius:8px;background:#1c2939;border:1px solid #304052;padding:10px 11px;font-size:11px;line-height:1.55;color:#9db2c8}.diag-item strong{display:block;margin-bottom:3px;color:#e2eefa;font-size:11px}.diag-item.warn{border-left:2px solid #f2b95f}.diag-item.error{border-left:2px solid #ee6989}.diag-item.ok{border-left:2px solid #4ddcb2}.diag-item a{font-size:10px}.inspector-footer{font-size:11px;color:#7389a1;line-height:1.65;padding-top:4px}.board-subnote{color:#90a5ba;font-size:10px;margin:12px auto;text-align:center;max-width:700px}
 .modal-backdrop{position:fixed;inset:0;background:#050a14d9;z-index:20;display:grid;place-items:center;padding:20px}.modal{background:#101d2d;border:1px solid #38506b;border-radius:15px;max-width:770px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:var(--shadow)}.modal-head{padding:19px 22px;border-bottom:1px solid #304156;display:flex;align-items:center;justify-content:space-between}.modal-head h2{font-size:17px;margin:0}.modal-body{padding:19px 22px;overflow:auto}.modal p{color:#98acc0;font-size:12px;line-height:1.6}.code-output{white-space:pre;overflow:auto;max-height:54vh;padding:18px;border:1px solid #294057;background:#081422;border-radius:9px;font-size:11px;line-height:1.7;color:#b6f1db}.modal-actions{padding:14px 22px;border-top:1px solid #304156;display:flex;justify-content:flex-end;gap:8px}.hidden{display:none!important}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#203d49;border:1px solid #398d8c;color:#d2fff1;padding:12px 18px;border-radius:10px;z-index:30;box-shadow:var(--shadow);font-size:12px;max-width:calc(100vw - 40px)}.toast.bad{background:#482f35;border-color:#b56b6f;color:#ffd9dc}.kbd-shortcut{color:#7c92a6;border:1px solid #3e5062;padding:2px 5px;border-radius:5px;font-size:10px}.mobile-only{display:none}
-@media(max-width:1200px){.workbench{grid-template-columns:240px minmax(360px,1fr) 265px}.section-shell,.inspector .section-shell{padding:16px 13px}.workspace-top{padding:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.board-layout{grid-template-columns:minmax(105px,1fr) minmax(135px,185px) minmax(105px,1fr);gap:5px}.pin-button{min-width:59px;padding:0 4px}.pin-name{font-size:10px}.pin-number{width:15px}}
-@media(max-width:920px){.topbar{padding:10px 14px}.workbench{grid-template-columns:1fr}.sidebar{display:none;border-right:0;border-bottom:1px solid var(--edge)}.sidebar.open{display:block}.inspector{border-left:0;border-top:1px solid var(--edge)}.inspector .section-shell{display:grid;grid-template-columns:1.1fr 1fr;gap:10px 24px}.inspector-title{grid-column:1/-1;margin-bottom:0}.inspector .divider{display:none}.diag-header,.diag-list,.inspector-footer{grid-column:2}.diag-header{grid-row:2;align-self:start}.diag-list{grid-row:3 / span 3;align-self:start}.selected-card{grid-column:1;grid-row:2/span 3}.mobile-menu{display:inline-flex}.board-layout{max-width:780px;grid-template-columns:minmax(140px,1fr) minmax(170px,220px) minmax(140px,1fr)}.pin-name{font-size:11px}.diagram-zone{min-height:0}}
-@media(max-width:600px){.topbar{gap:7px}.brand-title{font-size:17px}.workspace-top{padding:15px 12px}.bigline{align-items:stretch}.bigline h1{font-size:21px}.chip-select{width:100%;max-width:100%}.stats{gap:7px}.mini-stat{padding:9px;gap:7px}.mini-stat strong{font-size:16px}.mini-stat small{font-size:9px}.mini-stat .stat-icon{height:27px;width:27px}.tabs{padding:0 14px}.diagram-zone{padding:14px 7px 20px}.diagram-caption{padding:0 5px}.arm-hint{max-width:160px;text-align:right}.board-layout{grid-template-columns:minmax(88px,1fr) minmax(118px,147px) minmax(88px,1fr);gap:4px}.board-core{min-height:620px;padding:9px}.module-chip{min-height:188px;padding:7px}.antenna{height:44px;margin-bottom:12px}.module-brand{font-size:9px}.module-model{font-size:8px}.pin-row{gap:2px}.pin-number{display:none}.pin-button{min-width:43px;max-width:48px;height:26px;font-size:10px}.pin-gpio{font-size:10px}.pin-name{font-size:9px}.pin-name .board-label{font-size:8px}.silk-head{font-size:8px}.board-core .component-row{gap:3px;flex-wrap:wrap;justify-content:center}.component{font-size:8px;padding:5px}.module-bottom-pins{gap:2px}.module-bottom-pins .pin-button{padding:3px 0;height:43px}.module-bottom-pins .pin-gpio{font-size:8px}.module-layout .board-core{min-height:472px}.inspector .section-shell{display:block}.inspector .divider{display:block}.inspector .diag-list{display:flex}.assignment-panel{padding:4px}.list-table th,.list-table td{padding:10px 7px;font-size:10px}.list-table th:nth-child(3),.list-table td:nth-child(3){display:none}}
+@media(max-width:1200px){.workbench{grid-template-columns:240px minmax(360px,1fr) 265px}.section-shell,.inspector .section-shell{padding:16px 13px}.workspace-top{padding:17px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:920px){.topbar{padding:10px 14px}.workbench{grid-template-columns:1fr}.sidebar{display:none;border-right:0;border-bottom:1px solid var(--edge)}.sidebar.open{display:block}.inspector{border-left:0;border-top:1px solid var(--edge)}.inspector .section-shell{display:grid;grid-template-columns:1.1fr 1fr;gap:10px 24px}.inspector-title{grid-column:1/-1;margin-bottom:0}.inspector .divider{display:none}.diag-header,.diag-list,.inspector-footer{grid-column:2}.diag-header{grid-row:2;align-self:start}.diag-list{grid-row:3 / span 3;align-self:start}.selected-card{grid-column:1;grid-row:2/span 3}.mobile-menu{display:inline-flex}.diagram-zone{min-height:0}}
+@media(max-width:600px){.topbar{gap:7px}.brand-title{font-size:17px}.workspace-top{padding:15px 12px}.bigline{align-items:stretch}.bigline h1{font-size:21px}.chip-select{width:100%;max-width:100%}.stats{gap:7px}.mini-stat{padding:9px;gap:7px}.mini-stat strong{font-size:16px}.mini-stat small{font-size:9px}.mini-stat .stat-icon{height:27px;width:27px}.tabs{padding:0 14px}.diagram-zone{padding:14px 7px 20px}.diagram-caption{padding:0 5px}.arm-hint{max-width:160px;text-align:right}.inspector .section-shell{display:block}.inspector .divider{display:block}.inspector .diag-list{display:flex}.assignment-panel{padding:4px}.list-table th,.list-table td{padding:10px 7px;font-size:10px}.list-table th:nth-child(3),.list-table td:nth-child(3){display:none}}
 
-.view-controls{display:flex;align-items:center;background:#111d2d;border-bottom:1px solid #26384b}.view-controls .tabs{flex:1;border-bottom:0}.view-controls>.mobile-menu{margin-left:12px}.capability-label{font-size:10px;color:#91a8c0;margin-top:13px;font-weight:700}.cap-list .direct-cap{border-color:#347a7f;background:#183d47;color:#a6ece0}.cap-list .rtc-cap{border-color:#605377;background:#2a2943;color:#d2bdf4}.route-note{margin-top:11px;padding:10px 11px;border:1px solid #34516b;border-radius:8px;background:#13283a;font-size:11px;color:#a4bfd5;line-height:1.55}.route-note strong{display:block;color:#b9e8e1;margin-bottom:3px}.routing-help{margin-top:16px;font-size:11px;color:#90a5ba;line-height:1.55}.routing-help summary{cursor:pointer;color:#b3ccdf;font-weight:650}.routing-help p{margin:9px 0 0}.routing-help strong{color:#c5d6e8}.pin-button.native-route{box-shadow:inset 0 -2px 0 var(--cyan)}.brand-title{white-space:nowrap}
+.view-controls{display:flex;align-items:center;background:#111d2d;border-bottom:1px solid #26384b}.view-controls .tabs{flex:1;border-bottom:0}.view-controls>.mobile-menu{margin-left:12px}.capability-label{font-size:10px;color:#91a8c0;margin-top:13px;font-weight:700}.cap-list .direct-cap{border-color:#347a7f;background:#183d47;color:#a6ece0}.cap-list .rtc-cap{border-color:#605377;background:#2a2943;color:#d2bdf4}.route-note{margin-top:11px;padding:10px 11px;border:1px solid #34516b;border-radius:8px;background:#13283a;font-size:11px;color:#a4bfd5;line-height:1.55}.route-note strong{display:block;color:#b9e8e1;margin-bottom:3px}.routing-help{margin-top:16px;font-size:11px;color:#90a5ba;line-height:1.55}.routing-help summary{cursor:pointer;color:#b3ccdf;font-weight:650}.routing-help p{margin:9px 0 0}.routing-help strong{color:#c5d6e8}.brand-title{white-space:nowrap}
 @media(max-width:600px){.brand-title{font-size:16px;letter-spacing:-.6px}.topbar>.btn{padding:9px 10px;font-size:11px}.topbar>.btn svg{display:none}.view-controls .tabs{padding:0 12px;gap:16px}}
-.bottom-pin-cell{min-width:0}.bottom-pin-cell>.pin-button{width:100%;max-width:none}.bottom-pin-label{display:block;min-height:1.2em;margin-top:5px;color:#68ddcd;font-size:9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.assignment-mode{display:block;color:var(--muted);font-size:10px;margin-top:5px}.list-table .tag{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.assignment-mode{display:block;color:var(--muted);font-size:10px;margin-top:5px}.list-table .tag{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .form-select[aria-invalid="true"]{border-color:var(--red)}.label-error{color:var(--red)}#gpioMacroHint,.label-error{overflow-wrap:anywhere}
-.usb-bottom{order:1;flex-shrink:0;margin:12px auto -16px;transform:rotate(180deg)}
 </style>
 </head>
 <body>
+<!-- Top-view component symbols. One drawing unit is one millimetre. -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <g id="edge-pad">
+      <path class="contact-metal" d="M0 -.45H.85V.45H0V.275A.275 .275 0 0 0 0 -.275Z"/>
+    </g>
+    <g id="header-pad">
+      <circle class="contact-metal" r=".85"/>
+      <circle r=".49" fill="#111c22"/>
+    </g>
+    <g id="regulator">
+      <path fill="#929d9b" d="M-3.7 -2.8h2v1.05h-2zm0 2.3h2v1.05h-2zm0 2.3h2v1.05h-2zM1 -2h2.9v4H1z"/>
+      <rect x="-1.95" y="-3.25" width="3.65" height="6.5" rx=".18" class="package-body"/>
+    </g>
+    <g id="bridge">
+      <path fill="none" stroke="#a0adab" stroke-width=".48" stroke-dasharray=".26 .24" d="M-1.7 -2.58h3.4m.88 .88v3.4m-.88 .88h-3.4m-.88 -.88v-3.4"/>
+      <rect x="-2.5" y="-2.5" width="5" height="5" rx=".22" class="package-body"/>
+      <circle cx="-1.8" cy="-1.8" r=".17" fill="#879592"/>
+    </g>
+    <g id="transistor">
+      <path fill="#9daaa7" d="M-1.2 .5h.55v.88h-.55zm1.85 0h.55v.88H.65zM-.28 -1.38h.56v.88h-.56z"/>
+      <rect x="-1.45" y="-.69" width="2.9" height="1.38" rx=".12" class="package-body"/>
+    </g>
+    <g id="power-led">
+      <rect x="-.65" y="-1.25" width="1.3" height="2.5" rx=".12" fill="#a4aeaa"/>
+      <rect x="-.55" y="-.75" width="1.1" height="1.5" fill="#aa6455"/>
+    </g>
+    <g id="rgb-led">
+      <rect x="-1.75" y="-1.75" width="3.5" height="3.5" rx=".22" fill="#d3d5c6"/>
+      <circle r="1.12" fill="#b1b99f"/>
+      <circle r=".36" fill="#899585"/>
+    </g>
+    <g id="switch">
+      <rect x="-2.5" y="-1.45" width="5" height="2.9" rx=".22" fill="#b0bcb9"/>
+      <rect x="-1.4" y="-.94" width="2.8" height="1.88" rx=".85" class="package-body"/>
+    </g>
+    <g id="micro-usb">
+      <path d="M-3.8 -5.6H3.8V.35L3.5 .8H-3.5L-3.8 .35Z" fill="#adbab9" stroke="#667b7c" stroke-width=".13"/>
+      <path d="M-2.65 -4.8h1.1v1h-1.1zm4.2 0h1.1v1h-1.1z" fill="#536768"/>
+      <rect x="-3.3" y="-.05" width="6.6" height=".62" rx=".18" fill="#25333b"/>
+    </g>
+  </defs>
+</svg>
 <div class="app">
   <header class="topbar">
     <div class="brand-title">ESP32 PIN STUDIO</div>
@@ -309,8 +444,8 @@ function renderGroups() {
   }
   $('signalCount').textContent = `${count} signals`;
 }
-function pinButton(pin) {
-  let cls = 'pin-button';
+function pinClasses(pin) {
+  let cls = '';
   if (isGPIO(pin)) {
     if (isReserved(pin)) cls += ' reserved';
     else if (state.assignments[pin]) cls += currentChip().strapping[pin]?' warning':' used';
@@ -321,42 +456,94 @@ function pinButton(pin) {
       cls += error ? ' incompatible' : ' eligible';
       if (!error && nativeFunction(state.armed,pin)) cls += ' native-route';
     }
-  } else cls += ' reserved';
+  } else cls += ' supply';
+  return cls;
+}
+function pinTitle(row) {
+  const {pin, number, connector} = row;
   const sig = state.assignments[pin];
-  let title = isGPIO(pin) ? `GPIO${pin}` : describePin(pin);
+  let title = connector ? `${connector} pin ${number}` : `Module pad ${number}`;
+  title += ' · ' + (isGPIO(pin) ? `GPIO${pin}` : describePin(pin));
   if (sig) title += isGPIOAssignment(sig) ? ` — ${assignmentLabel(pin,sig)} (${sig})` : ` — ${sig}`;
   if (isReserved(pin)) title += ` — ${reservedSignal(pin)?.name || 'Reserved'}${reservedSignal(pin)?.description ? ` (${reservedSignal(pin).description})` : ''} — ${reservation(pin).reason}`;
   if (onBoardDetails(pin)) title += ` — ${onBoardDetails(pin)}`;
   if (state.armed && isGPIO(pin) && !checkAssignable(state.armed,pin)) title += ` — ${routeInfo(state.armed,pin).label}`;
-  return `<button type="button" class="${cls}" ${isGPIO(pin)?`data-pin="${pin}"`:'disabled'} aria-label="${escapeHTML(title)}" title="${escapeHTML(title)}"><span class="pin-gpio">${escapeHTML(pin)}</span>${sig?'<span class="indicator"></span>':''}</button>`;
+  return escapeHTML(title);
 }
 function rowPin(row,side) {
-  const {pin,number} = row, sig = state.assignments[pin], reserved = isReserved(pin);
-  const label = sig ? assignmentLabel(pin,sig) : reserved ? reservedSignal(pin)?.name || 'Reserved' : boardConnection(pin)?.label || row.label || '';
-  const labelClass = reserved ? 'bad-label' : sig ? 'assigned-label' : 'board-label';
-  const name = `<span class="pin-name ${side}" title="${escapeHTML(label)}"><span class="${labelClass}">${escapeHTML(label || '—')}</span></span>`;
-  const numberHTML = `<span class="pin-number">${number}</span>`;
-  return `<div class="pin-row ${side}">${side==='left'?name+pinButton(pin)+numberHTML:numberHTML+pinButton(pin)+name}</div>`;
+  const {pin,number} = row, title = pinTitle(row);
+  const label = assignmentLabel(pin) || reservedSignal(pin)?.name || boardConnection(pin)?.label || row.label;
+  return `<button type="button" class="pin-button pin-row ${side}${pinClasses(pin)}" ${isGPIO(pin)?`data-pin="${pin}" aria-pressed="${state.selected===pin}"`:'disabled'} aria-label="${title}" title="${title}">
+    <span class="pin-number">${number}</span><span class="pin-gpio">${escapeHTML(pin)}</span>${label?`<span class="pin-name">${escapeHTML(label)}</span>`:''}
+  </button>`;
 }
-function boardCore() {
-  const board = currentBoard(), p = board.presentation;
-  const usb = p.usbConnector ? `<div class="usb-top${p.usbConnector==='bottom'?' usb-bottom':''}"></div>` : '';
-  return `<div class="board-core"><div class="trace"></div><div class="trace two"></div>${usb}<div class="silk-head">${p.silkLines.map(escapeHTML).join('<br/>')}</div><div class="module-chip"><div class="antenna"></div><div class="module-brand">${escapeHTML(p.moduleBrand)}</div><div class="module-model">${escapeHTML(p.moduleName)}</div><div class="module-model">${escapeHTML(board.flash)} FLASH · ${escapeHTML(board.psram)} PSRAM</div><div class="module-mark">${'<i></i>'.repeat(12)}</div></div><div class="board-bottom">${p.componentRows.map(row=>`<div class="component-row">${row.map(c=>`<span class="component ${escapeHTML(c.tone || '')}">${escapeHTML(c.label)}</span>`).join('')}</div>`).join('')}<div class="header-bottom">${escapeHTML(p.footer)}</div></div></div>`;
+function contact(symbol,x,y,rotation,row) {
+  const active = row && isGPIO(row.pin);
+  return `<g transform="translate(${x} ${y}) rotate(${rotation})" class="contact${row?pinClasses(row.pin):''}" ${active?`data-pin="${row.pin}"`:''}>
+    ${row?`<title>${pinTitle(row)}</title>`:''}<use href="#${symbol}"/>
+    ${active?`<rect class="contact-hit" x="-.65" y="-.5" width="1.65" height="1" transform="scale(${symbol==='header-pad'?2:1})"/>`:''}
+  </g>`;
+}
+function moduleDrawing(footprint,layout) {
+  const {width,height,antenna,pitch,firstPinY,sidePads,bottomPads,model} = footprint;
+  const pads = [];
+  for (let i=0;i<sidePads;i++) {
+    const y = firstPinY + i*pitch;
+    pads.push(contact('edge-pad',0,y,0,layout?.left[i]), contact('edge-pad',width,y,180,layout?.right[i]));
+  }
+  const bottomStart = (width - (bottomPads-1)*pitch)/2;
+  for (let i=0;i<bottomPads;i++) pads.push(contact('edge-pad',bottomStart+i*pitch,height,-90,layout?.bottom[i]));
+  return `<rect class="module-substrate" width="${width}" height="${height}" rx=".18"/>
+    <path class="antenna-copper" d="M1.6 4.6V.75h2.3v2.7h2.45V.75h2.45v2.7h2.45V.75h4.4V${antenna}M13.3 .75V${antenna}"/>
+    <rect class="rf-shield" x="1.1" y="6.85" width="15.8" height="17.6" rx=".32"/>
+    <path class="shield-seam" d="M1.42 23.9V7.24h15.1"/>
+    <circle cx="2.05" cy="23.45" r=".25" fill="#879997"/>
+    <g class="module-etch" text-anchor="middle"><text x="9" y="14.8">ESPRESSIF</text><text x="9" y="17" class="module-id">${escapeHTML(model)}</text></g>
+    ${pads.join('')}`;
+}
+function carrierDrawing(board) {
+  const {pcb,footprint,layout} = board;
+  const extraLands = Array.from({length:pcb.extraSidePads || 0},(_,i)=>{
+    const y = footprint.firstPinY + (footprint.sidePads+i)*footprint.pitch - .45;
+    return `<rect class="unused-land" x="-.45" y="${y}" width="2.1" height=".9"/><rect class="unused-land" x="${footprint.width-1.65}" y="${y}" width="2.1" height=".9"/>`;
+  }).join('');
+  const headers = ['left','right'].map(side=>layout[side].map((row,i)=>
+    contact('header-pad',side==='left'?pcb.leftHeaderX:pcb.rightHeaderX,pcb.firstPinY+i*pcb.pitch,0,row)
+  ).join('')).join('');
+  const parts = pcb.components.map(({part,x,y,rotation=0,label})=>
+    `<g transform="translate(${x} ${y})"><use href="#${part}" transform="rotate(${rotation})"/>${label?`<text class="pcb-silk" y="${part==='switch'?-3.1:-2.4}">${label}</text>`:''}</g>`
+  ).join('');
+  const ports = pcb.usb.map(({x,label})=>`<g transform="translate(${x} ${pcb.height})"><use href="#micro-usb"/><text class="pcb-silk" y="-6.5">${label}</text></g>`).join('');
+  return `<rect class="carrier-pcb" width="${pcb.width}" height="${pcb.height}" rx=".8"/>
+    <g transform="translate(${(pcb.width-footprint.width)/2} ${-pcb.antennaOverhang})">${extraLands}${moduleDrawing(footprint)}</g>
+    ${parts}${ports}${headers}`;
 }
 function renderDiagram() {
   const board = currentBoard(), native = state.armed ? nativePins(state.armed) : [];
   $('diagramLabel').textContent = board.presentation.diagramLabel;
   $('routeHint').innerHTML = state.armed ? `Pick GPIO for <em>${state.armed}</em>${native.length?`<br/>P1 IO MUX: ${native.map(p=>`GPIO${p}`).join(', ')}`:''}` : 'Select a signal or pin to begin';
   const {left,right,bottom} = board.layout;
-  let html = `<div class="board-layout ${board.kind==='module'?'module-layout':''}"><div class="pin-stack">${left.map(row=>rowPin(row,'left')).join('')}</div>${boardCore()}<div class="pin-stack">${right.map(row=>rowPin(row,'right')).join('')}</div></div>`;
-  if (bottom.length) html += `<div class="module-bottom-pins">${bottom.map(row=>{
-    const button = pinButton(row.pin).replace('<span class="pin-gpio">',`<span class="pin-number">${row.number}</span><span class="pin-gpio">`);
-    const label = assignmentLabel(row.pin);
-    return `<div class="bottom-pin-cell">${button}<span class="bottom-pin-label" title="${escapeHTML(label)}">${escapeHTML(label)}</span></div>`;
-  }).join('')}</div>`;
-  $('pinDiagram').innerHTML = html;
+  const {pcb,footprint} = board;
+  const {width,height,pitch,firstPinY} = pcb || footprint;
+  const overhang = pcb?.antennaOverhang || 0;
+  const viewHeight = height + overhang + (pcb ? .8 : 0); // Micro-B shell lip beyond the PCB.
+  const dimensionSource = pcb ? board.references.dimensions : board.references.module;
+  $('pinDiagram').innerHTML = `<figure class="pin-figure${pcb?'':' bare-module'}" style="--width:${width};--pitch:${pitch};--stack-top:${overhang + firstPinY - pitch/2}">
+    <div class="board-layout">
+      <div class="pin-stack">${left.map(row=>rowPin(row,'left')).join('')}</div>
+      <svg class="hardware" viewBox="0 ${-overhang} ${width} ${viewHeight}" role="img" aria-label="${escapeHTML(board.name)} top view">
+        ${pcb?carrierDrawing(board):moduleDrawing(footprint,board.layout)}
+      </svg>
+      <div class="pin-stack">${right.map(row=>rowPin(row,'right')).join('')}</div>
+      ${bottom.length?`<div class="module-bottom-pins">${bottom.map(row=>rowPin(row,'bottom')).join('')}</div>`:''}
+    </div>
+    <figcaption><a href="${escapeHTML(dimensionSource.url)}" target="_blank" rel="noopener">${pcb?'PCB':'Module'} ${width} × ${height} mm</a> · ${pitch} mm ${pcb?'header':'pad'} pitch<br/>${escapeHTML(board.flash)} flash · ${escapeHTML(board.psram==='None'?'No PSRAM':board.psram+' PSRAM')}</figcaption>
+  </figure>`;
   $('boardSubnote').textContent = board.presentation.subnote;
-  $('pinDiagram').querySelectorAll('button[data-pin]').forEach(el=>el.onclick=()=>choosePin(Number(el.dataset.pin)));
+  $('pinDiagram').onclick = e=>{
+    const target = e.target.closest('[data-pin]');
+    if (target) choosePin(Number(target.dataset.pin));
+  };
 }
 function choosePin(pin) {
   if (!isGPIO(pin) || !exposedPins().includes(pin)) return;
