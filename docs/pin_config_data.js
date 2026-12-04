@@ -26,8 +26,23 @@
     return Object.fromEntries(pins.map((pin, index) => [prefix + (first + index), pin]));
   }
 
+  // Keys match the peripheral prefix in a signal name, e.g. ADC2_CH0.
+  const i2cPullups = 'Use external pull-ups to 3.3 V on both SDA and SCL.';
+  const busCaveats = {
+    I2C0: i2cPullups,
+    I2C1: i2cPullups,
+    TWAI: 'An external CAN transceiver is required between TX/RX and the bus.'
+  };
+
   const chips = {
     'ESP32-S3': {
+      signalCaveats: {
+        ...busCaveats,
+        // ESP32-S3 erratum ADC-183 affects the ADC2 DMA controller.
+        ADC2: 'ADC2 reads can time out with Wi-Fi active. Use ADC1 with Wi-Fi or for continuous sampling (DMA).',
+        USB: 'USB-OTG and USB Serial/JTAG share GPIO19 and GPIO20. Only one can use the internal PHY at a time.',
+        JTAG: 'JTAG defaults to USB. An external probe on these pins requires eFuse configuration.'
+      },
       fixedPins: {
         ...channels('ADC1_CH', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
         ...channels('ADC2_CH', [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]),
@@ -35,10 +50,10 @@
         'USB_D-': 19, 'USB_D+': 20, JTAG_TMS: 42, JTAG_TDI: 41, JTAG_TDO: 40, JTAG_TCK: 39
       },
       strapping: {
-        0: 'Controls ROM download boot mode.',
-        3: 'Boot strapping: JTAG source selection.',
-        45: 'Boot strapping: VDD_SPI supply selection.',
-        46: 'Boot strapping: download mode and ROM output settings.'
+        0: 'Low at reset selects download mode if GPIO46 is also low.',
+        3: 'Selects the JTAG source at reset when the strap is enabled by eFuse.',
+        45: 'Selects the SPI memory supply voltage at reset unless overridden by eFuse.',
+        46: 'Controls ROM boot messages. Keep low or floating at reset to allow download mode.'
       },
       inputOnly: [],
       flashPins: [26, 27, 28, 29, 30, 31, 32],
@@ -76,6 +91,11 @@
       }
     },
     ESP32: {
+      signalCaveats: {
+        ...busCaveats,
+        ADC2: 'Wi-Fi reserves ADC2 while running. Use ADC1 with Wi-Fi or for continuous sampling (DMA).',
+        I2S0: 'Continuous ADC sampling uses I2S0 for DMA. Use I2S1 for simultaneous audio.'
+      },
       fixedPins: {
         ...channels('ADC1_CH', [36, 37, 38, 39, 32, 33, 34, 35]),
         ...channels('ADC2_CH', [4, 0, 2, 15, 13, 12, 14, 27, 25, 26]),
@@ -86,7 +106,7 @@
         0: 'Selects download mode when held low during reset with GPIO2 low or floating.',
         2: 'Must be low or floating to enter download mode.',
         5: 'Selects SDIO slave timing at reset.',
-        12: 'Selects the flash supply voltage. The 3.3 V flash on this module requires GPIO12 low at reset.',
+        12: 'Keep low at reset for the module’s 3.3 V flash supply.',
         15: 'Controls ROM boot messages and SDIO slave timing at reset.'
       },
       inputOnly: [34, 35, 36, 37, 38, 39],
@@ -127,6 +147,7 @@
   };
 
   const s3References = {
+    adc: {title: 'ESP32-S3 ADC one-shot limitations', url: 'https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/adc/adc_oneshot.html#hardware-limitations'},
     dimensions: {title: 'ESP32-S3-DevKitC-1 v1.1 dimensions', url: 'https://dl.espressif.com/dl/schematics/esp_idf/DXF_ESP32-S3-DevKitC-1_V1.1_20220429.pdf'},
     chip: {title: 'ESP32-S3 Series Datasheet', path: 'misc/esp32-s3_datasheet_en.pdf', section: '#page=26', url: 'https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf'},
     schematic: {title: 'ESP32-S3-DevKitC-1 v1.1 schematic', path: 'misc/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf', url: 'https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf'},
@@ -135,6 +156,7 @@
     module: {title: 'ESP32-S3-WROOM-1 module datasheet', url: 'https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf'}
   };
   const esp32References = {
+    adc: {title: 'ESP32 ADC one-shot limitations', url: 'https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/adc/adc_oneshot.html#hardware-limitations'},
     dimensions: {title: 'ESP32-DevKitC V4 dimensions', url: 'https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf'},
     chip: {title: 'ESP32 Series Datasheet', url: 'https://documentation.espressif.com/esp32_datasheet_en.html'},
     schematic: {title: 'ESP32-DevKitC V4 schematic', url: 'https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf'},
@@ -195,6 +217,7 @@
       unexposed,
       reserves: octal ? [{
         pins: [35, 36, 37],
+        device: 'octal PSRAM',
         // Datasheet Tables 2-4 and 2-14: native SPI0/1 signals used by Octal PSRAM.
         signals: {
           35: {name: 'SPIIO6', description: 'Octal PSRAM data bit 6 (DQ6)'},
@@ -226,6 +249,7 @@
       unexposed: [{pins: [37, 38], reason: 'These GPIOs are internal to the ESP32-WROOM-32D module.'}],
       reserves: [{
         pins: chips.ESP32.flashPins,
+        device: 'SPI flash',
         signals: {
           6: {name: 'CLK', description: 'Flash clock'},
           7: {name: 'D0', description: 'Flash data bit 0'},
@@ -247,7 +271,10 @@
     0: {label: 'BOOT', description: 'BOOT pushbutton'},
     19: {label: 'USB D−', description: 'Native USB D− connector', signal: 'USB_D-'},
     20: {label: 'USB D+', description: 'Native USB D+ connector', signal: 'USB_D+'},
-    38: {label: 'RGB LED', description: 'Onboard SK68XX RGB LED', signal: 'RGB_LED'},
+    38: {
+      label: 'RGB LED', description: 'Onboard SK68XX RGB LED', signal: 'RGB_LED',
+      signalCaveats: {RGB_LED: 'The onboard addressable RGB LED expects a timed data stream.'}
+    },
     43: uart0Tx,
     44: uart0Rx
   };
@@ -324,7 +351,10 @@
         bottom: []
       },
       connections: {
-        0: {label: 'BOOT', description: 'BOOT pushbutton and automatic download circuit'},
+        0: {
+          label: 'BOOT', description: 'BOOT pushbutton and automatic download circuit',
+          signalCaveats: {ADC2_CH1: 'The auto-flash circuit prevents one-shot ADC reads on this pin.'}
+        },
         1: uart0Tx,
         3: uart0Rx
       },
