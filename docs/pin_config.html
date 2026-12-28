@@ -45,6 +45,7 @@
 .pcb-silk { fill: #d0dcd3; text-anchor: middle; font: 600 .98px ui-monospace, monospace; letter-spacing: .06px; }
 .contact { color: #bca686; }
 .contact-metal { fill: currentColor; }
+.contact.nc { color: #788986; }
 .contact-hit { fill: transparent; }
 .contact[data-pin] { cursor: pointer; }
 .contact.used, .contact.native-route { color: var(--cyan); }
@@ -93,7 +94,7 @@
 .pin-row.used { --pin-ink: #9be8de; --pin-edge: #398c88; --pin-fill: #153c42; }
 .pin-row.warning { --pin-ink: #e8c48c; --pin-edge: #8d7047; --pin-fill: #392f27; }
 .pin-row.reserved { --pin-ink: #ca99a9; --pin-edge: #694656; --pin-fill: #322630; }
-.pin-row.supply { --pin-ink: #a0abb4; --pin-fill: #19232e; cursor: default; }
+.pin-row.supply, .pin-row.nc { --pin-ink: #a0abb4; --pin-fill: #19232e; cursor: default; }
 .pin-row.eligible .pin-gpio { border-color: #5a9790; }
 .pin-row.native-route .pin-gpio { box-shadow: inset 0 -2px 0 var(--cyan); }
 .pin-row.incompatible { opacity: .42; }
@@ -168,6 +169,37 @@
       <path d="M-2.65 -4.8h1.1v1h-1.1zm4.2 0h1.1v1h-1.1z" fill="#536768"/>
       <rect x="-3.3" y="-.05" width="6.6" height=".62" rx=".18" fill="#25333b"/>
     </g>
+    <g id="castellated-pad">
+      <path class="contact-metal" d="M-1.38-.82H.08a.82.82 0 0 1 0 1.64h-1.46V.35a.35.35 0 0 0 0-.7Z"/>
+      <circle r=".48" fill="#111c22"/>
+    </g>
+    <g id="usb-c">
+      <rect x="-4.45" y="-5.65" width="8.9" height="7.45" rx=".55" fill="#acbdbb" stroke="#627675" stroke-width=".16"/>
+      <path d="M-3.42-5.5v1.05h1.12V-5.5m4.6 0v1.05h1.12V-5.5" fill="#586c6a"/>
+      <rect x="-4.12" y=".98" width="8.24" height=".58" rx=".25" fill="#3e5051"/>
+    </g>
+    <g id="mini-switch">
+      <rect x="-2.05" y="-1.58" width="4.1" height="3.16" rx=".25" fill="#c2cbc3" stroke="#708780" stroke-width=".13"/>
+      <circle r=".76" fill="#4b5958"/>
+    </g>
+    <g id="c3-qfn">
+      <path d="M-1.9-2.53h3.8m.63.63v3.8m-.63.63h-3.8m-.63-.63v-3.8" fill="none" stroke="#a29b83" stroke-width=".29" stroke-dasharray=".25 .20"/>
+      <rect x="-2.5" y="-2.5" width="5" height="5" class="package-body" rx=".14"/>
+      <circle cx="-1.9" cy="-1.9" r=".18" fill="#b0bbb2"/>
+      <text class="pcb-silk" y=".35">C3</text>
+    </g>
+    <g id="blue-led">
+      <rect x="-.85" y="-.42" width="1.7" height=".84" rx=".1" fill="#b9c6be"/>
+      <rect x="-.56" y="-.4" width="1.12" height=".8" fill="#689ac3"/>
+    </g>
+    <g id="crystal">
+      <rect x="-1.6" y="-1.15" width="3.2" height="2.3" rx=".32" fill="#a1afa9" stroke="#5c706e" stroke-width=".13"/>
+      <path d="M-1.25-.81H1.22" stroke="#d0d9d1" stroke-width=".12"/>
+    </g>
+    <g id="ceramic-antenna">
+      <rect x="-3.4" y="-1.05" width="6.8" height="2.1" rx=".14" fill="#bc9e86"/>
+      <path d="M-3.4-1.05h.55v2.1h-.55zm6.25 0h.55v2.1h-.55z" fill="#b4b5a1"/>
+    </g>
   </defs>
 </svg>
 <div class="app">
@@ -203,36 +235,51 @@
 </div>
 <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="modal-head"><h2 id="modalTitle">bsp.h · ESP-IDF pin definitions</h2><button id="closeModalBtn" class="btn ghost tiny" aria-label="Close dialog">✕</button></div><div class="modal-body"><p id="modalDesc">Generate a header with named GPIO assignments. The peripheral drivers must still be configured separately.</p><pre id="codeOutput" class="code-output"></pre></div><div class="modal-actions"><button class="btn" id="copyCodeBtn">Copy code</button><button class="btn primary" id="downloadCodeBtn">Download bsp.h</button></div></div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-<script src="pin_config_data.js"></script>
+<!-- Update this SHA-256 prefix when pin_config_data.js changes. -->
+<script src="pin_config_data.js?v=3dbada7aef09"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const {boards: BOARD, chips: CHIPS} = window.ESP32_PIN_DATA;
 
-const matrixGroups = [
-  {id:'gpio',name:'GPIO',icon:'◇',note:'Digital I/O',signals:['GPIO_INPUT','GPIO_OUTPUT','GPIO_OPEN_DRAIN']},
-  {id:'uart',name:'UART',icon:'⇄',note:'UART0 / 1 / 2',signals:[0,1,2].flatMap(i=>['TX','RX','RTS','CTS'].map(s=>`UART${i}_${s}`))},
-  {id:'i2c',name:'I²C',icon:'↔',note:'Controllers 0 / 1',signals:[0,1].flatMap(i=>[`I2C${i}_SDA`,`I2C${i}_SCL`])},
-  {id:'spi',name:'SPI',icon:'≋',note:'General purpose SPI2 / 3 · controller mode',signals:[2,3].flatMap(i=>['SCLK','MOSI','MISO','CS0'].map(s=>`SPI${i}_${s}`))},
-  {id:'i2s',name:'I²S',icon:'♫',note:'Digital audio 0 / 1 · controller mode',signals:[0,1].flatMap(i=>['BCLK','WS','DOUT','DIN'].map(s=>`I2S${i}_${s}`))},
-  {id:'pwm',name:'PWM / RMT / CAN',icon:'∿',note:'LEDC, RMT, TWAI',signals:['LEDC_CH0','LEDC_CH1','LEDC_CH2','LEDC_CH3','RMT_TX0','RMT_RX0','TWAI_TX','TWAI_RX']}
-];
 // SPI and I²S directions here are for the controller role.
 const matrixInputs = new Set([
   'GPIO_INPUT', 'UART0_RX', 'UART0_CTS', 'UART1_RX', 'UART1_CTS', 'UART2_RX', 'UART2_CTS',
   'SPI2_MISO', 'SPI3_MISO', 'I2S0_DIN', 'I2S1_DIN', 'RMT_RX0', 'TWAI_RX'
 ]);
 
+function unitSignals(prefix, count, roles, first=0) {
+  return Array.from({length:count}, (_,i)=>roles.map(role=>`${prefix}${first+i}_${role}`)).flat();
+}
 function peripheralsFor(board) {
-  const pins = exposedPins(board);
-  const fixed = Object.entries(CHIPS[board.chip].fixedPins).filter(([,pin])=>pins.includes(pin)).map(([sig])=>sig);
+  const chip = CHIPS[board.chip], pins = exposedPins(board);
+  // Older cached profiles predate the per-chip catalog and expose four PWM outputs.
+  const count = chip.peripherals ?? {uart:3, i2c:2, spi:2, i2s:2, ledc:4, pcnt:0, mcpwm:0};
+  const fixed = Object.entries(chip.fixedPins).filter(([,pin])=>pins.includes(pin)).map(([sig])=>sig);
+  const pwm = Array.from({length:count.ledc}, (_,i)=>`LEDC_CH${i}`);
+  const highSpeed = count.ledcHighSpeed ? Array.from({length:count.ledc}, (_,i)=>`LEDC_HS_CH${i}`) : [];
   const groups = [
-    ...matrixGroups,
+    {id:'gpio',name:'GPIO',icon:'◇',note:'Digital I/O',signals:['GPIO_INPUT','GPIO_OUTPUT','GPIO_OPEN_DRAIN']},
+    {id:'uart',name:'UART',icon:'⇄',note:`UART0–UART${count.uart-1}`,signals:unitSignals('UART',count.uart,['TX','RX','RTS','CTS'])},
+    {id:'i2c',name:'I²C',icon:'↔',note:count.i2c===1?'Controller 0':'Controllers 0 / 1',signals:unitSignals('I2C',count.i2c,['SDA','SCL'])},
+    {id:'spi',name:'SPI',icon:'≋',note:(count.spi===1?'SPI2':'SPI2 / SPI3')+' · controller mode',signals:unitSignals('SPI',count.spi,['SCLK','MOSI','MISO','CS0'],2)},
+    {id:'i2s',name:'I²S',icon:'♫',note:(count.i2s===1?'I²S0':'I²S0 / I²S1')+' · controller mode',signals:unitSignals('I2S',count.i2s,['BCLK','WS','DOUT','DIN'])},
+    {id:'pwm',name:'PWM (LEDC)',icon:'∿',note:highSpeed.length?'CH0–7 low speed · HS_CH0–7 high speed':`${pwm.length} output channels`,signals:[...pwm,...highSpeed]},
+    {id:'pcnt',name:'Pulse counter (PCNT)',icon:'±',note:'Pulse edges and direction levels',input:true,
+      routeNote:'EDGE counts pulses. The optional LEVEL input controls the count direction.',
+      signals:unitSignals('PCNT',count.pcnt,['CH0_EDGE','CH0_LEVEL','CH1_EDGE','CH1_LEVEL'])},
+    {id:'encoder',name:'Quadrature encoder',icon:'↻',note:'PCNT phase A and B inputs',input:true,
+      routeNote:'For quadrature decoding, use A/B as the edge/level inputs of channel 0 and B/A on channel 1 of the same PCNT unit.',
+      signals:unitSignals('PCNT',count.pcnt,['ENC_A','ENC_B'])},
+    {id:'capture',name:'Timer capture (MCPWM)',icon:'⌁',note:'GPIO edge timestamps',input:true,
+      routeNote:'A GPIO edge latches the MCPWM capture timer. Subtract two timestamps to measure pulse width or period.',
+      signals:unitSignals('MCPWM',count.mcpwm,['CAP0','CAP1','CAP2'])},
+    {id:'rmt-can',name:'RMT / CAN',icon:'∿',note:'RMT and TWAI',csvCategory:'pwm',signals:['RMT_TX0','RMT_RX0','TWAI_TX','TWAI_RX']},
     {id:'adc',name:'Analog input',icon:'∩',note:'Fixed ADC channels',signals:fixed.filter(s=>s.startsWith('ADC'))},
     {id:'dac',name:'Analog output',icon:'∿',note:'Fixed DAC channels',signals:fixed.filter(s=>s.startsWith('DAC'))},
     {id:'touch',name:'Touch sensing',icon:'◎',note:'Fixed touch pads',signals:fixed.filter(s=>s.startsWith('TOUCH'))},
     {id:'system',name:fixed.includes('USB_D-')?'USB / JTAG':'JTAG',icon:'⌘',note:'Fixed system pads',signals:fixed.filter(s=>s.startsWith('USB_') || s.startsWith('JTAG_'))},
-    {id:'board',name:'Onboard hardware',icon:'✦',note:'Fixed board connections',signals:['RGB_LED'].filter(s=>Object.values(board.connections).some(c=>c.signal===s))}
+    {id:'board',name:'Onboard hardware',icon:'✦',note:'Fixed board connections',signals:['RGB_LED','USER_LED'].filter(s=>Object.values(board.connections).some(c=>c.signal===s))}
   ].filter(group=>group.signals.length);
   return {groups, bySignal:new Map(groups.flatMap(g=>g.signals.map(s=>[s,g])))};
 }
@@ -262,6 +309,7 @@ function isGPIO(pin) { return Number.isInteger(pin); }
 function currentBoard() { return BOARD[state.board]; }
 function currentChip() { return CHIPS[currentBoard().chip]; }
 function signalGroup(sig) { return peripherals[state.board].bySignal.get(sig); }
+function isMatrixInput(sig) { return matrixInputs.has(sig) || signalGroup(sig)?.input===true; }
 function exposedPins(board=currentBoard()) {
   return [...new Set(Object.values(board.layout).flat().map(row=>row.pin).filter(isGPIO))].sort((a,b)=>a-b);
 }
@@ -278,17 +326,25 @@ function fixedPin(sig) {
   return currentChip().fixedPins[sig] ?? null;
 }
 function checkAssignable(sig,pin) {
-  if (!signalGroup(sig)) return 'This signal is unavailable on the selected module or board.';
+  const group = signalGroup(sig);
+  if (!group) return 'This signal is unavailable on the selected module or board.';
   if (!isGPIO(pin) || !exposedPins().includes(pin)) return 'Not an exposed GPIO on this module or board.';
   if (isReserved(pin)) return reservation(pin).reason;
   const need = fixedPin(sig);
   if (need!==null && need!==pin) return `${sig} uses fixed GPIO${need}; it cannot be routed through the GPIO Matrix.`;
-  if (need===null && currentChip().inputOnly.includes(pin) && !matrixInputs.has(sig)) return `GPIO${pin} is input-only. ${sig} requires an output-capable pin.`;
+  if (need===null && currentChip().inputOnly.includes(pin) && !isMatrixInput(sig)) return `GPIO${pin} is input-only. ${signalLabel(sig)} requires an output-capable pin.`;
+  // An encoder consumes both channels of its PCNT unit. A replacement on this same pad is allowed.
+  if (group.id==='encoder' || group.id==='pcnt') {
+    const unit = sig.split('_')[0], otherMode = group.id==='encoder' ? 'pcnt' : 'encoder';
+    const busy = Object.entries(state.assignments).some(([key,other])=>
+      Number(key)!==pin && other.startsWith(unit+'_') && signalGroup(other)?.id===otherMode);
+    if (busy) return `${unit} already has ${otherMode==='encoder'?'encoder phases':'individual counter inputs'} assigned. Clear them or use another PCNT unit.`;
+  }
   return '';
 }
 function getSignalPin(sig) { return Object.keys(state.assignments).find(k=>state.assignments[k]===sig); }
 function signalLabel(sig) {
-  return sig.replace('GPIO_OPEN_DRAIN','GPIO open-drain').replace('GPIO_INPUT','GPIO input').replace('GPIO_OUTPUT','GPIO output').replace('RGB_LED','RGB LED data');
+  return sig.replace(/^LEDC_/,'PWM_').replace('GPIO_OPEN_DRAIN','GPIO open-drain').replace('GPIO_INPUT','GPIO input').replace('GPIO_OUTPUT','GPIO output').replace('RGB_LED','RGB LED data').replace('USER_LED','User LED');
 }
 function shorthand(sig) { return sig ? sig.replace('UART','U').replace('GPIO_','').replace('RGB_LED','RGB').replace('I2C','I²C').replace('LEDC_','PWM_') : ''; }
 function isGPIOAssignment(sig) { return signalGroup(sig)?.id==='gpio'; }
@@ -335,16 +391,17 @@ function signalCaveats(sig, native) {
   if (signalGroup(sig)?.id==='uart') return [];
   const chip = currentChip(), board = currentBoard(), unit = sig.split('_')[0];
   const notes = [];
-  if (chip.signalCaveats[unit]) notes.push(chip.signalCaveats[unit]);
+  const caveat = chip.signalCaveats?.[sig] || chip.signalCaveats?.[unit];
+  if (caveat) notes.push(caveat);
 
   if (unit==='GPIO') {
     const inputOnly = exposedPins().filter(pin=>chip.inputOnly.includes(pin));
     if (inputOnly.length) notes.push(`GPIOs ${inputOnly.join(', ')} are input-only and have no internal pull-up or pull-down.`);
   }
-  for (const {pins,device} of board.reserves) {
+  for (const {pins,device,reason} of board.reserves) {
     for (const pin of pins.filter(pin=>nativeFunction(sig,pin))) {
       const route = native.length ? `Use ${native.map(p=>'GPIO'+p).join(' or ')} for the native route.` : 'Use the GPIO matrix on another pin.';
-      notes.push(`GPIO${pin} is wired to ${device}. ${route}`);
+      notes.push((device ? `GPIO${pin} is wired to ${device}.` : `GPIO${pin} · ${reason}`) + ' ' + route);
     }
   }
 
@@ -354,7 +411,7 @@ function signalCaveats(sig, native) {
   for (const pin of pads) {
     const pad = routed.length ? `GPIO${pin}` : `Native GPIO${pin}`;
     if (chip.strapping[pin]) notes.push(`${pad} strap · ${chip.strapping[pin]}`);
-    if (sig!=='GPIO_INPUT' && matrixInputs.has(sig) && chip.inputOnly.includes(pin)) {
+    if (sig!=='GPIO_INPUT' && isMatrixInput(sig) && chip.inputOnly.includes(pin)) {
       notes.push(`${pad} has no internal pull-up or pull-down.`);
     }
     if (unit!=='USB' && (pin===chip.fixedPins['USB_D-'] || pin===chip.fixedPins['USB_D+'])) {
@@ -379,7 +436,8 @@ function routeInfo(sig,pin) {
   const priority = matrixPriority(pin);
   const preferred = nativePins(sig);
   const note = currentChip().inputOnly.includes(pin) ? 'This pad can receive signals through the GPIO Matrix.' : priority===2 ? 'This pad supports flexible GPIO Matrix routing.' : 'This pad also serves a dedicated hardware function.';
-  return {label:`P${priority} · GPIO Matrix`,note:note + (preferred.length ? ` P1 IO MUX alternatives: ${preferred.map(p=>`GPIO${p}`).join(', ')}.` : '')};
+  const groupNote = signalGroup(sig)?.routeNote;
+  return {label:`P${priority} · GPIO Matrix`,note:note + (groupNote ? ' '+groupNote : '') + (preferred.length ? ` P1 IO MUX alternatives: ${preferred.map(p=>`GPIO${p}`).join(', ')}.` : '')};
 }
 function gpioFeatures(pin) {
   const chip = currentChip();
@@ -389,14 +447,16 @@ function gpioFeatures(pin) {
     if (pad===pin && !signal.startsWith('JTAG_')) result.push(`${signal} · P1 analog`);
   }
   if (chip.xtal32k.includes(pin)) result.push(`XTAL_32K_${pin===chip.xtal32k[0]?'P':'N'} · Analog`);
+  if (chip.deepSleepPins?.includes(pin)) result.push('Deep-sleep GPIO wakeup');
   if (chip.strapping[pin]) result.push('Strapping');
   if (chip.octalPins?.includes(pin)) result.push('Octal memory conditional');
   return result;
 }
-function describePin(pin) { return ({EN:'Chip enable / reset',GND:'Electrical ground','3V3':'3.3 V rail','5V':'5 V board supply'})[pin] || String(pin); }
+function describePin(pin) { return ({EN:'Chip enable / reset',GND:'Electrical ground','3V3':'3.3 V rail','5V':'5 V board supply',NC:'NC (no connection)'})[pin] || String(pin); }
 function pinLocation(pin) {
   const row = Object.values(currentBoard().layout).flat().find(r=>r.pin===pin);
-  return row?.connector ? `${row.connector} · pin ${row.number}${row.label?' · '+row.label:''}` : `Module pad ${row?.number ?? '—'}`;
+  const location = row?.connector ? `${row.connector} · pin ${row.number}` : `Module pad ${row?.number ?? '—'}`;
+  return row?.label ? `${location} · ${row.label}` : location;
 }
 function load() {
   try {
@@ -445,7 +505,13 @@ function diagnosticData() {
     const pin = getSignalPin(connection.signal);
     if (pin!==undefined && pin!==expected) result.push({type:'warn',title:`${connection.signal} · Board wiring mismatch`,desc:`The onboard connection remains on GPIO${expected}.`});
   }
-  const pairs = [['I2C0_SDA','I2C0_SCL'],['I2C1_SDA','I2C1_SCL'],['USB_D-','USB_D+'],...Array.from({length:3},(_,i)=>[`UART${i}_TX`,`UART${i}_RX`])];
+  const units = currentChip().peripherals;
+  const pairs = [
+    ['USB_D-','USB_D+'],
+    ...Array.from({length:units?.i2c ?? 2},(_,i)=>[`I2C${i}_SDA`,`I2C${i}_SCL`]),
+    ...Array.from({length:units?.uart ?? 3},(_,i)=>[`UART${i}_TX`,`UART${i}_RX`]),
+    ...Array.from({length:units?.pcnt ?? 0},(_,i)=>[`PCNT${i}_ENC_A`,`PCNT${i}_ENC_B`])
+  ];
   for (const pair of pairs) {
     const assigned = pair.filter(s=>getSignalPin(s)!==undefined);
     if (assigned.length===1) result.push({type:'warn',title:`Incomplete ${pair[0].split('_')[0]} pair`,desc:`${pair.find(s=>!assigned.includes(s))} is unassigned. Assign the partner if using this interface.`});
@@ -483,15 +549,16 @@ function renderGroups() {
       const pin = getSignalPin(sig);
       const btn = document.createElement('button');
       btn.className = 'signal-item' + (state.armed===sig?' armed':'') + (pin!==undefined?' assigned':'');
-      btn.title = (pin!==undefined ? `${sig} → GPIO${pin}` : `Assign ${sig}`) + (native.length ? ` · P1 IO MUX: ${native.map(p=>`GPIO${p}`).join(', ')}` : '');
+      const label = signalLabel(sig);
+      btn.title = (pin!==undefined ? `${label} → GPIO${pin}` : `Assign ${label}`) + (native.length ? ` · P1 IO MUX: ${native.map(p=>`GPIO${p}`).join(', ')}` : '');
       const caveats = notes.map(note=>`<small class="signal-caveat">${escapeHTML(note)}</small>`).join('');
-      btn.innerHTML = `<span class="signal-dot"></span><span class="signal-name">${signalLabel(sig)}${caveats}</span><span class="signal-pin">${pin===undefined?'↗':'IO'+pin}</span>`;
+      btn.innerHTML = `<span class="signal-dot"></span><span class="signal-name">${label}${caveats}</span><span class="signal-pin">${pin===undefined?'↗':'IO'+pin}</span>`;
       btn.onclick = ()=>{
         state.armed = state.armed===sig ? null : sig;
         state.tab = 'pinout';
         if (window.innerWidth<=920 && state.armed) setSidebar(false);
         render();
-        if (state.armed) showToast(`Click a compatible pin for ${sig}`);
+        if (state.armed) showToast(`Click a compatible pin for ${label}`);
       };
       list.appendChild(btn);
     }
@@ -512,7 +579,7 @@ function pinClasses(pin) {
       cls += error ? ' incompatible' : ' eligible';
       if (!error && nativeFunction(state.armed,pin)) cls += ' native-route';
     }
-  } else cls += ' supply';
+  } else cls += pin==='NC' ? ' nc' : ' supply';
   return cls;
 }
 function pinTitle(row) {
@@ -520,7 +587,8 @@ function pinTitle(row) {
   const sig = state.assignments[pin];
   let title = connector ? `${connector} pin ${number}` : `Module pad ${number}`;
   title += ' · ' + (isGPIO(pin) ? `GPIO${pin}` : describePin(pin));
-  if (sig) title += isGPIOAssignment(sig) ? ` — ${assignmentLabel(pin,sig)} (${sig})` : ` — ${sig}`;
+  if (row.label) title += ` · ${row.label}`;
+  if (sig) title += isGPIOAssignment(sig) ? ` — ${assignmentLabel(pin,sig)} (${sig})` : ` — ${signalLabel(sig)}`;
   if (isReserved(pin)) title += ` — ${reservedSignal(pin)?.name || 'Reserved'}${reservedSignal(pin)?.description ? ` (${reservedSignal(pin).description})` : ''} — ${reservation(pin).reason}`;
   if (onBoardDetails(pin)) title += ` — ${onBoardDetails(pin)}`;
   if (state.armed && isGPIO(pin) && !checkAssignable(state.armed,pin)) title += ` — ${routeInfo(state.armed,pin).label}`;
@@ -537,11 +605,11 @@ function contact(symbol,x,y,rotation,row) {
   const active = row && isGPIO(row.pin);
   return `<g transform="translate(${x} ${y}) rotate(${rotation})" class="contact${row?pinClasses(row.pin):''}" ${active?`data-pin="${row.pin}"`:''}>
     ${row?`<title>${pinTitle(row)}</title>`:''}<use href="#${symbol}"/>
-    ${active?`<rect class="contact-hit" x="-.65" y="-.5" width="1.65" height="1" transform="scale(${symbol==='header-pad'?2:1})"/>`:''}
+    ${active?`<rect class="contact-hit" x="-.65" y="-.5" width="1.65" height="1" transform="scale(${symbol==='edge-pad'?1:2})"/>`:''}
   </g>`;
 }
 function moduleDrawing(footprint,layout) {
-  const {width,height,antenna,pitch,firstPinY,sidePads,bottomPads,model} = footprint;
+  const {width,height,antenna,antennaConnector,pitch,firstPinY,sidePads,bottomPads,model} = footprint;
   const pads = [];
   for (let i=0;i<sidePads;i++) {
     const y = firstPinY + i*pitch;
@@ -549,41 +617,60 @@ function moduleDrawing(footprint,layout) {
   }
   const bottomStart = (width - (bottomPads-1)*pitch)/2;
   for (let i=0;i<bottomPads;i++) pads.push(contact('edge-pad',bottomStart+i*pitch,height,-90,layout?.bottom[i]));
-  return `<rect class="module-substrate" width="${width}" height="${height}" rx=".18"/>
+  const radio = antennaConnector ? `
+    <path class="rf-shield" d="M1.42 .6h10.25q.25 0 .25 .25V4.8q0 .25 .25 .25h4.4q.25 0 .25 .25v12.55q0 .25-.25 .25H1.42q-.25 0-.25-.25V.85q0-.25 .25-.25Z"/>
+    <path class="shield-seam" d="M1.5 17.7V.94h10.08V5.4h4.88"/>
+    <g class="antenna-connector" transform="translate(${antennaConnector.x} ${antennaConnector.y})">
+      <title>External antenna socket · U.FL compatible</title>
+      <path fill="#a49b80" d="M-1.6-.72h3.2V.72h-3.2zM-.44 1h.88v.6h-.88z"/>
+      <rect x="-1.25" y="-1.25" width="2.5" height="2.5" rx=".18" fill="#d5cbb0"/>
+      <circle r=".97" fill="#9f8967" stroke="#ddd1af" stroke-width=".16"/>
+      <circle r=".64" fill="#3a4541"/><circle r=".23" fill="#d6bb84"/>
+    </g>` : `
     <path class="antenna-copper" d="M1.6 4.6V.75h2.3v2.7h2.45V.75h2.45v2.7h2.45V.75h4.4V${antenna}M13.3 .75V${antenna}"/>
     <rect class="rf-shield" x="1.1" y="6.85" width="15.8" height="17.6" rx=".32"/>
     <path class="shield-seam" d="M1.42 23.9V7.24h15.1"/>
-    <circle cx="2.05" cy="23.45" r=".25" fill="#879997"/>
-    <g class="module-etch" text-anchor="middle"><text x="9" y="14.8">ESPRESSIF</text><text x="9" y="17" class="module-id">${escapeHTML(model)}</text></g>
+    <circle cx="2.05" cy="23.45" r=".25" fill="#879997"/>`;
+  return `<rect class="module-substrate" width="${width}" height="${height}" rx=".18"/>
+    ${radio}
+    <g class="module-etch" text-anchor="middle" transform="translate(${width/2} ${height-10.7})"><text>ESPRESSIF</text><text y="2.2" class="module-id">${escapeHTML(model)}</text></g>
     ${pads.join('')}`;
 }
 function carrierDrawing(board) {
   const {pcb,footprint,layout} = board;
-  const extraLands = Array.from({length:pcb.extraSidePads || 0},(_,i)=>{
-    const y = footprint.firstPinY + (footprint.sidePads+i)*footprint.pitch - .45;
-    return `<rect class="unused-land" x="-.45" y="${y}" width="2.1" height=".9"/><rect class="unused-land" x="${footprint.width-1.65}" y="${y}" width="2.1" height=".9"/>`;
-  }).join('');
+  let module = '';
+  if (footprint) {
+    const extraLands = Array.from({length:pcb.extraSidePads || 0},(_,i)=>{
+      const y = footprint.firstPinY + (footprint.sidePads+i)*footprint.pitch - .45;
+      return `<rect class="unused-land" x="-.45" y="${y}" width="2.1" height=".9"/><rect class="unused-land" x="${footprint.width-1.65}" y="${y}" width="2.1" height=".9"/>`;
+    }).join('');
+    module = `<g transform="translate(${(pcb.width-footprint.width)/2} ${-pcb.antennaOverhang})">${extraLands}${moduleDrawing(footprint)}</g>`;
+  }
+  const pad = pcb.castellated ? 'castellated-pad' : 'header-pad';
   const headers = ['left','right'].map(side=>layout[side].map((row,i)=>
-    contact('header-pad',side==='left'?pcb.leftHeaderX:pcb.rightHeaderX,pcb.firstPinY+i*pcb.pitch,0,row)
+    contact(pad,side==='left'?pcb.leftHeaderX:pcb.rightHeaderX,pcb.firstPinY+i*pcb.pitch,pcb.castellated && side==='right'?180:0,row)
   ).join('')).join('');
-  const parts = pcb.components.map(({part,x,y,rotation=0,label})=>
-    `<g transform="translate(${x} ${y})"><use href="#${part}" transform="rotate(${rotation})"/>${label?`<text class="pcb-silk" y="${part==='switch'?-3.1:-2.4}">${label}</text>`:''}</g>`
+  const parts = pcb.components.map(({part,x,y,rotation=0,label,labelY})=>
+    `<g transform="translate(${x} ${y})"><use href="#${part}" transform="rotate(${rotation})"/>${label?`<text class="pcb-silk" y="${labelY ?? (part==='switch'?-3.1:-2.4)}">${label}</text>`:''}</g>`
   ).join('');
-  const ports = pcb.usb.map(({x,label})=>`<g transform="translate(${x} ${pcb.height})"><use href="#micro-usb"/><text class="pcb-silk" y="-6.5">${label}</text></g>`).join('');
+  const ports = pcb.usb.map(({x,part='micro-usb',top,label})=>
+    `<g transform="translate(${x} ${top?0:pcb.height})"><use href="#${part}" transform="rotate(${top?180:0})"/>${label?`<text class="pcb-silk" y="-6.5">${label}</text>`:''}</g>`
+  ).join('');
   return `<rect class="carrier-pcb" width="${pcb.width}" height="${pcb.height}" rx=".8"/>
-    <g transform="translate(${(pcb.width-footprint.width)/2} ${-pcb.antennaOverhang})">${extraLands}${moduleDrawing(footprint)}</g>
-    ${parts}${ports}${headers}`;
+    ${module}${parts}${ports}${headers}`;
 }
 function renderDiagram() {
   const board = currentBoard(), native = state.armed ? nativePins(state.armed) : [];
   $('diagramLabel').textContent = board.presentation.diagramLabel;
-  $('routeHint').innerHTML = state.armed ? `Pick GPIO for <em>${state.armed}</em>${native.length?`<br/>P1 IO MUX: ${native.map(p=>`GPIO${p}`).join(', ')}`:''}` : 'Select a signal or pin to begin';
+  $('routeHint').innerHTML = state.armed ? `Pick GPIO for <em>${signalLabel(state.armed)}</em>${native.length?`<br/>P1 IO MUX: ${native.map(p=>`GPIO${p}`).join(', ')}`:''}` : 'Select a signal or pin to begin';
   const {left,right,bottom} = board.layout;
   const {pcb,footprint} = board;
   const {width,height,pitch,firstPinY} = pcb || footprint;
-  const overhang = pcb?.antennaOverhang || 0;
-  const viewHeight = height + overhang + (pcb ? .8 : 0); // Micro-B shell lip beyond the PCB.
-  const dimensionSource = pcb ? board.references.dimensions : board.references.module;
+  const ports = pcb?.usb || [];
+  const overhang = Math.max(pcb?.antennaOverhang || 0,...ports.filter(p=>p.top).map(p=>p.overhang));
+  const viewHeight = height + overhang + Math.max(0,...ports.filter(p=>!p.top).map(p=>p.overhang ?? .8));
+  const dimensionSource = pcb ? board.references.dimensions : board.references.moduleDimensions || board.references.module;
+  const underside = (board.layout.underside || []).map(row=>`Underside pad ${row.number} · ${escapeHTML(row.pin)}`).join(', ');
   $('pinDiagram').innerHTML = `<figure class="pin-figure${pcb?'':' bare-module'}" style="--width:${width};--pitch:${pitch};--stack-top:${overhang + firstPinY - pitch/2}">
     <div class="board-layout">
       <div class="pin-stack">${left.map(row=>rowPin(row,'left')).join('')}</div>
@@ -593,7 +680,7 @@ function renderDiagram() {
       <div class="pin-stack">${right.map(row=>rowPin(row,'right')).join('')}</div>
       ${bottom.length?`<div class="module-bottom-pins">${bottom.map(row=>rowPin(row,'bottom')).join('')}</div>`:''}
     </div>
-    <figcaption><a href="${escapeHTML(dimensionSource.url)}" target="_blank" rel="noopener">${pcb?'PCB':'Module'} ${width} × ${height} mm</a> · ${pitch} mm ${pcb?'header':'pad'} pitch<br/>${escapeHTML(board.flash)} flash · ${escapeHTML(board.psram==='None'?'No PSRAM':board.psram+' PSRAM')}</figcaption>
+    <figcaption><a href="${escapeHTML(dimensionSource.url)}" target="_blank" rel="noopener">${pcb?'PCB':'Module'} ${width} × ${height} mm</a> · ${pitch} mm ${pcb?'header':'pad'} pitch<br/>${escapeHTML(board.flash)} flash · ${escapeHTML(board.psram==='None'?'No PSRAM':board.psram+' PSRAM')}${underside?`<br/>${underside}`:''}</figcaption>
   </figure>`;
   $('boardSubnote').textContent = board.presentation.subnote;
   $('pinDiagram').onclick = e=>{
@@ -615,13 +702,13 @@ function assign(sig,pin) {
   if (error) {showToast(error,true);return;}
   const occupied = state.assignments[pin];
   if (occupied===sig) {state.armed=null;render();return;}
-  if (occupied && !window.confirm(`GPIO${pin} is currently assigned to ${occupied}. Replace it with ${sig}?`)) return;
+  if (occupied && !window.confirm(`GPIO${pin} is currently assigned to ${signalLabel(occupied)}. Replace it with ${signalLabel(sig)}?`)) return;
   for (const [key,value] of Object.entries(state.assignments)) if (value===sig && !sig.startsWith('GPIO_')) delete state.assignments[key];
   if (!isGPIOAssignment(sig)) delete state.gpioLabels[pin];
   state.assignments[pin] = sig;
   state.armed = null;
   state.selected = pin;
-  showToast(`${sig} routed to GPIO${pin}`);
+  showToast(`${signalLabel(sig)} routed to GPIO${pin}`);
   render();
   save();
 }
@@ -704,13 +791,16 @@ function renderDiagnostics(diags) {
 function renderAssignments() {
   const list = Object.entries(state.assignments).sort((a,b)=>Number(a[0])-Number(b[0]));
   let html = `<div class="assignment-tools"><h3>Signal assignments <span style="color:#879eb5;font-size:12px">(${list.length})</span></h3><div style="display:flex;gap:7px"><button class="btn tiny" id="csvBtn">Export CSV</button><button class="btn tiny ghost" id="clearAllBtn">Clear all</button></div></div>`;
-  if (list.length) html += `<table class="list-table"><thead><tr><th>Pin</th><th>Assigned signal</th><th>Category</th><th>Board context</th><th></th></tr></thead><tbody>${list.map(([pin,sig])=>`<tr><td><button class="btn tiny ghost" data-focus-pin="${pin}">GPIO${pin} ↗</button></td><td><span class="tag">${escapeHTML(isGPIOAssignment(sig)?assignmentLabel(pin,sig):sig)}</span>${isGPIOAssignment(sig)?`<small class="assignment-mode">${signalLabel(sig)}</small>`:''}</td><td>${signalGroup(sig)?.name || '—'}</td><td>${escapeHTML(reservation(Number(pin))?.reason || onBoardDetails(Number(pin)) || '—')}</td><td><button data-clear-pin="${pin}" class="btn tiny ghost" aria-label="Clear GPIO${pin}">×</button></td></tr>`).join('')}</tbody></table>`;
+  if (list.length) html += `<table class="list-table"><thead><tr><th>Pin</th><th>Assigned signal</th><th>Category</th><th>Board context</th><th></th></tr></thead><tbody>${list.map(([pin,sig])=>`<tr><td><button class="btn tiny ghost" data-focus-pin="${pin}">GPIO${pin} ↗</button></td><td><span class="tag">${escapeHTML(isGPIOAssignment(sig)?assignmentLabel(pin,sig):signalLabel(sig))}</span>${isGPIOAssignment(sig)?`<small class="assignment-mode">${signalLabel(sig)}</small>`:''}</td><td>${signalGroup(sig)?.name || '—'}</td><td>${escapeHTML(reservation(Number(pin))?.reason || onBoardDetails(Number(pin)) || '—')}</td><td><button data-clear-pin="${pin}" class="btn tiny ghost" aria-label="Clear GPIO${pin}">×</button></td></tr>`).join('')}</tbody></table>`;
   else html += '<div class="empty-state"><strong>No assigned signals</strong>Use the left peripheral list or select a pin to start mapping.</div>';
   $('assignmentsView').innerHTML = html;
   $('assignmentsView').querySelectorAll('[data-focus-pin]').forEach(e=>e.onclick=()=>{state.selected=Number(e.dataset.focusPin);state.tab='pinout';render();});
   $('assignmentsView').querySelectorAll('[data-clear-pin]').forEach(e=>e.onclick=()=>{clearAssignment(e.dataset.clearPin);render();save();});
   $('csvBtn').onclick = ()=>{
-    const lines = ['GPIO,Signal,Category,Board connection',...list.map(([pin,sig])=>[pin,sig,signalGroup(sig).id,onBoardDetails(Number(pin)) || ''].map(x=>`"${String(x).replaceAll('"','""')}"`).join(','))];
+    const lines = ['GPIO,Signal,Category,Board connection',...list.map(([pin,sig])=>{
+      const group = signalGroup(sig);
+      return [pin,sig,group.csvCategory || group.id,onBoardDetails(Number(pin)) || ''].map(x=>`"${String(x).replaceAll('"','""')}"`).join(',');
+    })];
     download(currentBoard().chip.toLowerCase().replaceAll('-','_')+'_pins.csv',lines.join('\r\n'),'text/csv');
   };
   $('clearAllBtn').onclick = ()=>{if (window.confirm('Clear all signal assignments on this device?')) {state.assignments={};state.gpioLabels={};render();save();}};
@@ -719,7 +809,8 @@ function render() {
   $('boardSelect').value = state.board;
   const {chip, references} = currentBoard();
   $('chipFamily').textContent = chip+' family';
-  $('referenceLinks').innerHTML = [references.schematic, references.manual, references.module, references.adc].map(referenceLink).join('<br/>');
+  const links = [references.schematic, references.manual, references.module || references.chip, references.adc];
+  $('referenceLinks').innerHTML = links.filter(ref=>ref?.url && ref.title).map(referenceLink).join('<br/>');
   $('boardGuide').href = references.guide.url;
   const diags = diagnosticData(), exposed = exposedPins();
   $('sTotal').textContent = exposed.length;
@@ -743,6 +834,9 @@ function exportHeader() {
   let header = `/*\n * ${currentBoard().chip} pin assignments — ${name}\n * Generated by ESP32 PIN STUDIO.\n */\n#ifndef BSP_H\n#define BSP_H\n\n#include "driver/gpio.h"\n\n`;
   for (const [pin,sig] of Object.entries(state.assignments).sort((a,b)=>Number(a[0])-Number(b[0]))) {
     header += `#define ${macroName(pin,sig).padEnd(25,' ')} GPIO_NUM_${pin}\n`;
+  }
+  if (Object.values(state.assignments).some(sig=>signalGroup(sig)?.id==='encoder')) {
+    header += '\n/* Quadrature PCNT inputs: channel 0 edge/level = A/B, channel 1 edge/level = B/A. */\n';
   }
   header += '\n/* Pin definitions only. Configure peripheral drivers separately.\n * Native IO MUX capability does not select the hardware route by itself.\n * Module memory connections and board wiring are fixed in hardware.\n */\n\n#endif /* BSP_H */\n';
   return header;

@@ -6,11 +6,12 @@
  *
  * Layout arrays are in screen order. `number` is the physical module pad or
  * header pin number, never a GPIO number. Numbers in `pin` identify GPIOs;
- * strings identify supply, ground, or enable pads. Development-board rows also
- * identify their header with `connector`.
+ * strings identify supply, ground, enable, or unconnected pads.
+ * Development-board rows also identify their header with `connector`.
  *
  * Modules describe the exposed pads and memory reservations. Board profiles
- * refer to a module by `module` and add header routing and fixed PCB connections.
+ * add header routing and fixed PCB connections. A carrier with a module names it
+ * in `module`. A board with a directly mounted chip describes its own hardware.
  * Chip peripheral capabilities and IO MUX mappings belong in the chip data,
  * independently of these physical module and board definitions.
  *
@@ -36,6 +37,7 @@
 
   const chips = {
     'ESP32-S3': {
+      peripherals: {uart: 3, i2c: 2, spi: 2, i2s: 2, ledc: 8, pcnt: 4, mcpwm: 2},
       signalCaveats: {
         ...busCaveats,
         // ESP32-S3 erratum ADC-183 affects the ADC2 DMA controller.
@@ -91,6 +93,8 @@
       }
     },
     ESP32: {
+      // LEDC channel numbers 0–7 exist independently in each speed bank.
+      peripherals: {uart: 3, i2c: 2, spi: 2, i2s: 2, ledc: 8, ledcHighSpeed: true, pcnt: 8, mcpwm: 2},
       signalCaveats: {
         ...busCaveats,
         ADC2: 'Wi-Fi reserves ADC2 while running. Use ADC1 with Wi-Fi or for continuous sampling (DMA).',
@@ -143,6 +147,33 @@
         23: [[1,'VSPID'],[3,'HS1_STROBE']],
         25: [[5,'EMAC_RXD0']], 26: [[5,'EMAC_RXD1']], 27: [[5,'EMAC_RX_DV']]
       }
+    },
+    'ESP32-C3': {
+      peripherals: {uart: 2, i2c: 1, spi: 1, i2s: 1, ledc: 6, pcnt: 0, mcpwm: 0},
+      signalCaveats: {
+        I2C0: i2cPullups, TWAI: busCaveats.TWAI,
+        ADC2: 'ESP-IDF disables ADC2 one-shot reads by default due to unstable results. Use ADC1 on GPIO0–4 for one-shot or DMA sampling.',
+        JTAG: 'JTAG defaults to USB. An external probe on these pins requires eFuse configuration.',
+        GPIO_INPUT: 'For a software quadrature encoder, assign two GPIO inputs and label them ENC_A and ENC_B.'
+      },
+      fixedPins: {
+        ...channels('ADC1_CH', [0, 1, 2, 3, 4]), ADC2_CH0: 5,
+        JTAG_TMS: 4, JTAG_TDI: 5, JTAG_TCK: 6, JTAG_TDO: 7, 'USB_D-': 18, 'USB_D+': 19
+      },
+      strapping: {
+        2: 'Espressif recommends a pull-up at reset to avoid boot glitches.',
+        8: 'Keep high at reset when GPIO9 is low to enter download mode.',
+        9: 'High at reset selects flash boot. Hold low with GPIO8 high for download mode.'
+      },
+      inputOnly: [], flashPins: [12, 13, 14, 15, 16, 17], cautionPins: [4, 5, 6, 7, 18, 19, 20, 21],
+      xtal32k: [0, 1], rtcPins: [], deepSleepPins: [0, 1, 2, 3, 4, 5],
+      // ESP-IDF esp32c3/soc/io_mux_reg.h and spi_pins.h. SPI2 is the general-purpose bus.
+      ioMux: {
+        2: [[2,'FSPIQ']], 4: [[0,'MTMS'],[2,'FSPIHD']], 5: [[0,'MTDI'],[2,'FSPIWP']],
+        6: [[0,'MTCK'],[2,'FSPICLK']], 7: [[0,'MTDO'],[2,'FSPID']], 10: [[2,'FSPICS0']],
+        12: [[0,'SPIHD']], 13: [[0,'SPIWP']], 14: [[0,'SPICS0']], 15: [[0,'SPICLK']],
+        16: [[0,'SPID']], 17: [[0,'SPIQ']], 20: [[0,'U0RXD']], 21: [[0,'U0TXD']]
+      }
     }
   };
 
@@ -164,14 +195,42 @@
     manual: {title: 'ESP32 technical reference manual', url: 'https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf'},
     module: {title: 'ESP32-WROOM-32D module datasheet', url: 'https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.pdf'}
   };
+  const wroom32eDatasheet = 'https://documentation.espressif.com/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf';
+  const wroom32eReferences = {
+    chip: esp32References.chip, manual: esp32References.manual, adc: esp32References.adc,
+    module: {title: 'ESP32-WROOM-32E / 32UE module datasheet', url: wroom32eDatasheet},
+    guide: {title: 'ESP32-WROOM-32E / 32UE pad layout', url: wroom32eDatasheet + '#page=10'},
+    schematic: {title: 'ESP32-WROOM-32E schematic', url: wroom32eDatasheet + '#page=37'},
+    moduleDimensions: {title: 'ESP32-WROOM-32E / 32UE module dimensions', url: wroom32eDatasheet + '#page=40'}
+  };
+  const wroom32ueReferences = {
+    ...wroom32eReferences,
+    schematic: {title: 'ESP32-WROOM-32UE schematic', url: wroom32eDatasheet + '#page=38'}
+  };
+  const superMiniManual = 'https://www.botnroll.com/img/cms/ESP32-C3%20SuperMini%20datasheet.pdf';
+  const c3References = {
+    dimensions: {title: 'SuperMini component-side drawing and dimensions', url: superMiniManual + '#page=1'},
+    schematic: {title: 'SuperMini schematic and header pinout', url: superMiniManual + '#page=2'},
+    guide: {title: 'ESP32-C3 SuperMini board guide', url: 'https://nuttx.apache.org/docs/latest/platforms/risc-v/esp32c3/boards/esp32c3-supermini/index.html'},
+    chip: {title: 'ESP32-C3 Series Datasheet', url: 'https://documentation.espressif.com/esp32-c3_datasheet_en.pdf'},
+    manual: {title: 'ESP32-C3 technical reference manual', url: 'https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf'},
+    adc: {title: 'ESP32-C3 ADC one-shot limitations', url: 'https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/peripherals/adc/adc_oneshot.html#hardware-limitations'}
+  };
 
+  function modulePads(pins, first, step = 1, labels = {}) {
+    return pins.map((pin, index) => ({pin, number: first + index * step, label: labels[pin]}));
+  }
   const moduleLayout = {
-    left: ['GND', '3V3', 'EN', 4, 5, 6, 7, 15, 16, 17, 18, 8, 19, 20]
-      .map((pin, index) => ({pin, number: index + 1})),
-    bottom: [3, 46, 9, 10, 11, 12, 13, 14, 21, 47, 48, 45]
-      .map((pin, index) => ({pin, number: index + 15})),
-    right: ['GND', 1, 2, 43, 44, 42, 41, 40, 39, 38, 37, 36, 35, 0]
-      .map((pin, index) => ({pin, number: 40 - index}))
+    left: modulePads(['GND', '3V3', 'EN', 4, 5, 6, 7, 15, 16, 17, 18, 8, 19, 20], 1),
+    bottom: modulePads([3, 46, 9, 10, 11, 12, 13, 14, 21, 47, 48, 45], 15),
+    right: modulePads(['GND', 1, 2, 43, 44, 42, 41, 40, 39, 38, 37, 36, 35, 0], 40, -1)
+  };
+  // WROOM-32E / 32UE datasheet, Table 3 and Figure 3 (component side).
+  const wroom32eLayout = {
+    left: modulePads(['GND', '3V3', 'EN', 36, 39, 34, 35, 32, 33, 25, 26, 27, 14, 12], 1, 1, {36: 'SENSOR_VP', 39: 'SENSOR_VN'}),
+    bottom: modulePads(['GND', 13, 'NC', 'NC', 'NC', 'NC', 'NC', 'NC', 15, 2], 15),
+    right: modulePads(['GND', 23, 22, 1, 3, 21, 'NC', 19, 18, 5, 17, 16, 4, 0], 38, -1, {1: 'TXD0', 3: 'RXD0'}),
+    underside: [{pin: 'GND', number: 39}]
   };
 
   function header(connector, pins, labels = {}) {
@@ -199,6 +258,11 @@
   // end 1.50 mm above the bottom edge. Bottom pads are centred across the width.
   const wroomFootprint = {width: 18, height: 25.5, pitch: 1.27, sidePads: 14, firstPinY: 7.49};
   const s3Footprint = {...wroomFootprint, model: 'ESP32-S3-WROOM-1', antenna: 6, bottomPads: 12};
+  const wroom32eFootprint = {...wroomFootprint, model: 'ESP32-WROOM-32E', antenna: 6.19, bottomPads: 10};
+  const wroom32ueFootprint = {
+    ...wroomFootprint, model: 'ESP32-WROOM-32UE', height: 19.2, firstPinY: 1.19, bottomPads: 10,
+    antennaConnector: {x: 14.73, y: 3.07}
+  };
 
   function makeModule(name, short, flash, psram, octal) {
     return {
@@ -235,9 +299,37 @@
     };
   }
 
+  function makeWroom32e(footprint, r2 = false) {
+    const external = Boolean(footprint.antennaConnector);
+    const name = footprint.model + (r2 ? ' (R2)' : '');
+    return {
+      name, short: name, kind: 'module', chip: 'ESP32', footprint, layout: wroom32eLayout,
+      references: external ? wroom32ueReferences : wroom32eReferences,
+      flash: '4 / 8 / 16 MB', psram: r2 ? '2 MB QSPI' : 'None',
+      default: {}, connections: {},
+      unexposed: [
+        {pins: chips.ESP32.flashPins, reason: 'GPIO6–11 connect to internal SPI flash. Module pads 17–22 are NC.'},
+        {pins: [37, 38], reason: 'These chip GPIOs are not exposed on this module.'}
+      ],
+      reserves: r2 ? [{
+        pins: [16], device: 'embedded QSPI PSRAM',
+        signals: {16: {name: 'PSRAM CS', description: 'Embedded PSRAM chip select'}},
+        reason: 'On R2 variants, GPIO16 (pad 27) is wired to the 2 MB QSPI PSRAM.'
+      }] : [],
+      presentation: {
+        diagramLabel: external ? 'Top view · external antenna connector' : 'Top view · PCB antenna',
+        subnote: 'Pads 17–22 and 32 are NC. ' + (r2 ? 'GPIO16 is reserved for PSRAM on this R2 module.' : 'For part numbers ending in R2, select the R2 profile to reserve GPIO16 for PSRAM.')
+      }
+    };
+  }
+
   const modules = {
     'wroom-n8': makeModule('ESP32-S3-WROOM-1-N8', 'WROOM-1-N8', '8 MB', 'None', false),
     'wroom-n16r8': makeModule('ESP32-S3-WROOM-1-N16R8', 'WROOM-1-N16R8', '16 MB', '8 MB Octal', true),
+    'wroom-32e': makeWroom32e(wroom32eFootprint),
+    'wroom-32e-r2': makeWroom32e(wroom32eFootprint, true),
+    'wroom-32ue': makeWroom32e(wroom32ueFootprint),
+    'wroom-32ue-r2': makeWroom32e(wroom32ueFootprint, true),
     'wroom-32d': {
       name: 'ESP32-WROOM-32D',
       footprint: {...wroomFootprint, model: 'ESP32-WROOM-32D', antenna: 6.19, bottomPads: 10},
@@ -313,11 +405,10 @@
     ]
   };
 
-  function makeDevkit(moduleId, board) {
+  function makeDevkit(board) {
     return {
-      ...modules[moduleId],
+      ...modules[board.module],
       ...board,
-      module: moduleId,
       kind: 'devkit',
       default: Object.fromEntries(Object.entries(board.connections)
         .filter(([, connection]) => connection.signal)
@@ -326,7 +417,8 @@
   }
 
   function makeS3Devkit(moduleId, variant) {
-    return makeDevkit(moduleId, {
+    return makeDevkit({
+      module: moduleId,
       name: `ESP32-S3-DevKitC-1 v1.1 ${variant}`,
       short: `DevKitC-1 ${variant}`,
       layout: devkitLayout,
@@ -337,11 +429,13 @@
   }
 
   const boards = {
-    'wroom-n8': {...modules['wroom-n8'], module: 'wroom-n8'},
-    'wroom-n16r8': {...modules['wroom-n16r8'], module: 'wroom-n16r8'},
+    ...Object.fromEntries(Object.entries(modules)
+      .filter(([, profile]) => profile.kind === 'module')
+      .map(([id, profile]) => [id, {...profile, module: id}])),
     'devkit-n8': makeS3Devkit('wroom-n8', 'N8'),
     'devkit-n16r8': makeS3Devkit('wroom-n16r8', 'N16R8'),
-    'devkitc-v4-32d': makeDevkit('wroom-32d', {
+    'devkitc-v4-32d': makeDevkit({
+      module: 'wroom-32d',
       name: 'ESP32-DevKitC V4 (ESP32-WROOM-32D)',
       short: 'DevKitC V4',
       pcb: v4Pcb,
@@ -362,6 +456,43 @@
         diagramLabel: 'Top view · J2 / J3 · V4',
         subnote: 'GPIO6–11 are wired to SPI flash. GPIO34, 35, 36 (VP) and 39 (VN) are input-only and require external resistors for pull-up or pull-down.'
       }
+    }),
+    'c3-supermini': makeDevkit({
+      name: 'ESP32-C3 SuperMini', short: 'C3 SuperMini', chip: 'ESP32-C3', references: c3References,
+      flash: '4 MB', psram: 'None', reserves: [],
+      unexposed: [
+        {pins: [11, 12, 13, 14, 15, 16, 17], reason: 'The flash supply and in-package flash bus are internal to this board.'},
+        {pins: [18, 19], reason: 'USB D− and D+ connect directly to USB-C.'}
+      ],
+      // Component side with USB-C at the top. The schematic numbers H2 from the antenna end.
+      layout: {
+        left: header('H1', [5, 6, 7, 8, 9, 10, 20, 21], {20: 'RX', 21: 'TX'}),
+        right: header('H2', [0, 1, 2, 3, 4, '3V3', 'GND', '5V']).reverse(),
+        bottom: []
+      },
+      connections: {
+        8: {label: 'LED', description: 'Active-low onboard blue LED', signal: 'USER_LED',
+          signalCaveats: {USER_LED: 'Drive low to turn the blue LED on.'}},
+        9: {label: 'BOOT', description: 'BOOT pushbutton to ground'}
+      },
+      pcb: {
+        width: 18, height: 22.52, pitch: 2.54, firstPinY: 1.55, leftHeaderX: 1.38, rightHeaderX: 16.62,
+        castellated: true, usb: [{x: 9, part: 'usb-c', top: true, overhang: 1.8}],
+        components: [
+          {part: 'mini-switch', x: 6.1, y: 8.8, label: 'BOOT', labelY: 2.5},
+          {part: 'mini-switch', x: 11.7, y: 8.8, label: 'RST', labelY: 2.5},
+          {part: 'power-led', x: 3.1, y: 5.3, rotation: 90},
+          {part: 'blue-led', x: 13.15, y: 11.6},
+          {part: 'transistor', x: 3.9, y: 12.9},
+          {part: 'c3-qfn', x: 9.8, y: 14.6, rotation: 45},
+          {part: 'crystal', x: 4.65, y: 17.7},
+          {part: 'ceramic-antenna', x: 9, y: 21.1}
+        ]
+      },
+      presentation: {
+        diagramLabel: 'Component side · USB-C at top',
+        subnote: 'GPIO8 drives the active-low blue LED. BOOT pulls GPIO9 low. USB Serial/JTAG uses GPIO18 (D−) and GPIO19 (D+) on the USB-C connector only.'
+      }
     })
   };
 
@@ -369,6 +500,6 @@
     chips,
     modules,
     boards,
-    sources: [...Object.values(s3References), ...Object.values(esp32References)]
+    sources: [...new Set(Object.values(boards).flatMap(board => Object.values(board.references)))]
   };
 }());
